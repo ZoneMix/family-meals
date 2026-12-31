@@ -127,9 +127,9 @@ test("adding goes on top of what is there now, and the log says how much was add
   expect((await call<{ item: PantryItem }>(pantry.POST, { body: { name: "Capers", quantity: 2, unit: "jar", add: true } })).data.item.quantity).toBe(2);
 });
 
-test("a weight on its own is all that is added", async () => {
+test.each([{}, { quantity: null, unit: null }])("a weight on its own is all that is added, with %j beside it", async (rest) => {
   await addPantry({ name: "Rice", quantity: 2, unit: "lb" });
-  const { data } = await call<{ item: PantryItem }>(pantry.POST, { body: { name: "Rice", grams: 226.8, add: true } });
+  const { data } = await call<{ item: PantryItem }>(pantry.POST, { body: { name: "Rice", grams: 226.8, add: true, ...rest } });
   expect(data.item.quantity).toBeCloseTo(2.5, 2);
   expect(data.item.grams).toBeCloseTo(1134, 0);
 });

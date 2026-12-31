@@ -1,30 +1,36 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { AppError } from "./errors";
-import { household } from "./household";
+import { household, keyOf } from "./household";
 
 const MIN_TOKEN_LENGTH = 32;
 const PREFIX = "MEALS_TOKEN_";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
-/** The app signs changes with these itself. */
-const OWN_NAMES = ["guest", "pwa", "import"];
+/** The app signs changes with the first 3 itself, and shows "import" as the last. */
+const OWN_NAMES = ["guest", "pwa", "import", "mealie-import"];
 type Bot = { actor: string; token: string; from: string };
+
+/** The key a person of that name would have. */
+const keyFor = (actor: string) => keyOf(actor.replaceAll("_", "-")).toLowerCase();
 
 /** MEALS_TOKEN_SHOPPING_BOT holds the token of the bot "shopping-bot". */
 const namedBots = (): Bot[] => Object.keys(process.env).filter((variable) => variable.startsWith(PREFIX)).sort().map((from) => ({
   from, actor: from.slice(PREFIX.length).toLowerCase().replaceAll("_", "-"), token: process.env[from]?.trim() ?? "",
 }));
 
-function extraBots(): Bot[] | null {
+function extraBots(): { bots: Bot[]; problems: string[] } {
+  const ignored = { bots: [], problems: ["MEALS_BOT_TOKENS is not a JSON object of name to token, so it is ignored."] };
   try {
     const value: unknown = JSON.parse(process.env.MEALS_BOT_TOKENS?.trim() || "{}");
-    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-    return Object.entries(value).map(([actor, token], index) => ({
-      from: `MEALS_BOT_TOKENS entry ${index + 1}`, actor, token: typeof token === "string" ? token.trim() : "",
-    }));
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return ignored;
+    const entries = Object.entries(value).map(([actor, token], index) => ({ from: `MEALS_BOT_TOKENS entry ${index + 1}`, actor: actor.trim(), token }));
+    return {
+      bots: entries.flatMap(({ token, ...bot }) => (typeof token === "string" ? [{ ...bot, token: token.trim() }] : [])),
+      problems: entries.filter(({ token }) => typeof token !== "string").map(({ from }) => `${from} is ignored, because its token is not text.`),
+    };
   } catch {
-    return null;
+    return ignored;
   }
 }
 
@@ -33,13 +39,15 @@ export function readBots(): { bots: Bot[]; problems: string[] } {
   const { people, kids } = household();
   const names = new Set([...OWN_NAMES, ...[...people, ...kids].map(({ key }) => key.toLowerCase())]);
   const extra = extraBots();
-  const problems = extra ? [] : ["MEALS_BOT_TOKENS is not a JSON object of name to token, so it is ignored."];
+  const problems = [...extra.problems];
   const bots: Bot[] = [];
-  for (const bot of [...namedBots(), ...(extra ?? [])]) {
-    if (bot.actor === "" || bot.token === "" || bots.some(({ actor }) => actor === bot.actor)) continue;
+  for (const bot of [...namedBots(), ...extra.bots]) {
+    if (bot.actor === "" || bot.token === "") continue;
+    const namesake = bots.find(({ actor }) => actor === bot.actor);
     const twin = bots.find(({ token }) => token === bot.token);
-    if (names.has(bot.actor.toLowerCase())) problems.push(`${bot.from} is ignored, because its changes would look like those of a person or of the app. Give the bot another name.`);
+    if (names.has(keyFor(bot.actor))) problems.push(`${bot.from} is ignored, because its changes would look like those of a person or of the app. Give the bot another name.`);
     else if (bot.token.length < MIN_TOKEN_LENGTH) problems.push(`${bot.from} is ignored, because its token has fewer than ${MIN_TOKEN_LENGTH} characters.`);
+    else if (namesake) problems.push(`${bot.from} is ignored, because ${namesake.from} already holds the token of that bot.`);
     else if (twin) problems.push(`${bot.from} has the same token as ${twin.from}, so its changes are signed "${twin.actor}".`);
     else bots.push(bot);
   }

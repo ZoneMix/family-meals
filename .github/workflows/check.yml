@@ -40,6 +40,12 @@ jobs:
           bash -euo pipefail "$RUNNER_TEMP/setup.sh"
           test "$(stat -c %a .env)" = 600
           grep -q 'CREATE TABLE public.recipes' ../family-meals-*/meals.sql
+      - name: Move the example household in, once
+        run: |
+          docker compose exec -T app node scripts/example.mjs
+          curl -fsS http://127.0.0.1:3220/healthz | grep '"recipes":12'
+          if docker compose exec -T app node scripts/example.mjs recipes; then exit 1; fi
+          curl -fsS http://127.0.0.1:3220/healthz | grep '"recipes":12'
       - name: A second setup leaves the settings alone
         run: |
           before=$(sha256sum .env)

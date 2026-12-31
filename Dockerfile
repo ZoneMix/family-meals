@@ -25,6 +25,7 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/scripts ./scripts
+COPY --from=build --chown=node:node /app/examples ./examples
 COPY --from=build --chown=node:node /app/migrations ./migrations
 # The importer shares the app's database and ingredient code.
 COPY --from=build --chown=node:node /app/src/lib ./src/lib

@@ -29,10 +29,10 @@ const PIECE_WEIGHT: [RegExp, number][] = [
   [/\bbay lea/, 1], [/\bbroccoli/, 350], [/\brotisserie chicken/, 900], [/\bwhole chicken/, 1600],
 ];
 const DENSITY: [RegExp, number][] = [
-  [/\bspinach|\bkale|\barugula|\blettuce|\bcilantro|\bparsley|\bbasil/, 0.13], [/\bcottage cheese/, 0.94],
+  [/\bcabbage|\bcoleslaw/, 0.3], [/\bspinach|\bkale|\barugula|\blettuce|\bcilantro|\bparsley|\bbasil/, 0.13], [/\bcottage cheese/, 0.94],
   [/\bcheese|\bmozzarella|\bcheddar|\bparmesan/, 0.45], [/\bflour|\bcocoa/, 0.52], [/\boat/, 0.38], [/\brice|\blentil/, 0.78],
   [/\bchicken(?! (broth|stock))|\bturkey|\bham\b/, 0.6], [/\bsugar/, 0.85], [/\bbreadcrumb|\bpanko/, 0.45], [/\bpasta|\bmacaroni|\bnoodle/, 0.45], [/\bbroccoli/, 0.38],
-  [/\bonion|\bcarrot|\bcelery|\bpepper|\bcorn|\bpea\b|\bpeas\b|\bberr/, 0.62], [/\bseasoning|\bpowder|\bpaprika|\bcumin|\bcinnamon/, 0.5],
+  [/\bonion|\bcarrot|\bcelery|\bpepper|\bcorn|\bpea\b|\bpeas\b|\bberr|berries\b/, 0.62], [/\bseasoning|\bpowder|\bpaprika|\bcumin|\bcinnamon/, 0.5],
 ];
 
 export function canonicalUnit(raw: string): string {

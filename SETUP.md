@@ -17,6 +17,7 @@ Ask the person these questions in 1 message. Use the default for anything they s
 | Which time zone are you in? | The one this computer uses |
 | How should phones reach it? By Tailscale, by a proxy you already have, or not at all? | Not at all |
 | Do you have recipes in Mealie? At which address? | No |
+| If not, do you want 12 example recipes to start with? | No |
 
 Keep to these 3 rules.
 
@@ -97,6 +98,12 @@ From a website, send the link. The person then approves the recipe under "Add re
 
 ```sh
 docker compose exec -T app node scripts/bot.mjs helper-bot POST recipes/import '{"url":"https://www.example.com/a-recipe"}'
+```
+
+To start with 12 example recipes, run this while the book is still empty. The app has no button to delete a recipe, so add them only when the person said yes.
+
+```sh
+docker compose exec -T app node scripts/example.mjs recipes
 ```
 
 ## 7. Keep helping

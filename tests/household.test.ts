@@ -69,6 +69,14 @@ test.each(["Central", "UTC+5"])("the plan still opens when the time zone is set 
   expect((await call(groceries.GET)).status).toBe(200);
 });
 
+test("the log names a bot that is left out because its token is a number or its name is taken", () => {
+  vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ "number-bot": 12345, "alex-bot": bearer("another") }));
+  expect(settingProblems()).toEqual([
+    expect.stringMatching(/^MEALS_BOT_TOKENS entry 1 .*not text/),
+    expect.stringMatching(/^MEALS_BOT_TOKENS entry 2 .*MEALS_TOKEN_ALEX_BOT/),
+  ]);
+});
+
 test("the log names every setting the app cannot use, and never a token", () => {
   expect(settingProblems()).toEqual([]);
   vi.stubEnv("MEALS_PEOPLE", "Alex, alex");

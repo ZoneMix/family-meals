@@ -1,0 +1,385 @@
+{
+  "recipes": [
+    {
+      "id": "lemon-garlic-chicken-and-rice",
+      "title": "Lemon garlic chicken and rice",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 45,
+      "macros": { "kcal": 530, "protein": 39, "carbs": 59, "fat": 15 },
+      "ingredients": [
+        "1 1/2 lb boneless skinless chicken thighs",
+        "1 1/2 cups jasmine rice",
+        "2 1/4 cups chicken broth",
+        "2 lemons",
+        "4 cloves garlic, minced",
+        "2 tbsp olive oil",
+        "1 tsp dried oregano",
+        "1 tsp salt",
+        "1/4 tsp black pepper"
+      ],
+      "steps": [
+        "Grate the zest of 1 lemon and squeeze its juice. Cut the other lemon into wedges.",
+        "Pat the chicken dry and rub it with the salt, pepper, oregano and lemon zest.",
+        "Heat 1 tablespoon of the oil in a wide pan with a lid over medium-high heat. Brown the chicken for 4 minutes on each side, then move it to a plate.",
+        "Turn the heat to medium. Add the rest of the oil, the garlic and the rice, and stir for 1 minute.",
+        "Pour in the broth and lemon juice and scrape up the brown bits. Bring to a boil and lay the chicken on top.",
+        "Cover and cook on low for 18 minutes, until the rice is tender and the thickest piece of chicken reaches 165 °F (74 °C).",
+        "Take the pan off the heat and leave it covered for 5 minutes. Serve with the lemon wedges."
+      ],
+      "kid_info": { "notes": ["Cut the chicken into small pieces.", "Serve the lemon wedges on the side."] }
+    },
+    {
+      "id": "black-bean-tacos-with-lime-slaw",
+      "title": "Black bean tacos with lime slaw",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 25,
+      "macros": { "kcal": 440, "protein": 18, "carbs": 61, "fat": 15 },
+      "ingredients": [
+        "2 cans (15 oz) black beans, drained and rinsed",
+        "8 corn tortillas",
+        "3 cups shredded cabbage",
+        "2 limes",
+        "1 avocado",
+        "1/2 cup crumbled feta cheese",
+        "1 tbsp olive oil",
+        "1 tsp ground cumin",
+        "1/2 tsp smoked paprika",
+        "1/2 tsp salt"
+      ],
+      "steps": [
+        "Toss the cabbage with the juice of 1 lime and half of the salt. Set it aside to soften.",
+        "Heat the oil in a pan over medium heat. Stir in the cumin and paprika for 30 seconds.",
+        "Add the beans, the rest of the salt and 1/4 cup of water. Simmer for 6 minutes, and mash about a third of the beans with a fork.",
+        "Warm the tortillas in a dry pan for 30 seconds on each side.",
+        "Slice the avocado. Fill the tortillas with beans, slaw, avocado and feta, and serve with the other lime in wedges."
+      ],
+      "kid_info": { "skips": ["smoked paprika"], "notes": ["Serve the beans, avocado and tortilla apart."] }
+    },
+    {
+      "id": "red-lentil-and-tomato-soup",
+      "title": "Red lentil and tomato soup",
+      "meal_type": "lunch",
+      "servings": 4,
+      "prep_minutes": 35,
+      "macros": { "kcal": 345, "protein": 19, "carbs": 56, "fat": 6 },
+      "ingredients": [
+        "1 1/2 cups red lentils, rinsed",
+        "1 onion, chopped",
+        "2 carrots, chopped",
+        "3 cloves garlic, minced",
+        "1 can (14.5 oz) diced tomatoes",
+        "5 cups vegetable broth",
+        "1 tbsp olive oil",
+        "1 tsp ground cumin",
+        "1 lemon",
+        "1/2 tsp salt"
+      ],
+      "steps": [
+        "Heat the oil in a large pot over medium heat. Cook the onion and carrots with the salt for 7 minutes, until soft.",
+        "Stir in the garlic and cumin for 1 minute.",
+        "Add the lentils, tomatoes and broth. Bring to a boil, then simmer for 20 minutes, stirring now and then, until the lentils fall apart.",
+        "Blend half of the soup for a smoother one, or leave it as it is.",
+        "Stir in the juice of half the lemon. Taste, and add more lemon or salt."
+      ],
+      "kid_info": { "notes": ["Blend it smooth and let it cool to warm."] }
+    },
+    {
+      "id": "turkey-and-bean-chili",
+      "title": "Turkey and bean chili",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 45,
+      "macros": { "kcal": 345, "protein": 29, "carbs": 28, "fat": 14 },
+      "ingredients": [
+        "1 lb ground turkey",
+        "1 onion, chopped",
+        "1 red bell pepper, chopped",
+        "3 cloves garlic, minced",
+        "1 can (15 oz) kidney beans, drained and rinsed",
+        "1 can (14.5 oz) diced tomatoes",
+        "1 cup chicken broth",
+        "2 tbsp chili powder",
+        "1 tsp ground cumin",
+        "1 tbsp olive oil",
+        "1 tsp salt"
+      ],
+      "steps": [
+        "Heat the oil in a large pot over medium-high heat. Brown the turkey for 6 minutes, breaking it up, until no pink is left.",
+        "Add the onion, bell pepper and salt, and cook for 5 minutes.",
+        "Stir in the garlic, chili powder and cumin for 1 minute.",
+        "Add the beans, tomatoes and broth. Bring to a boil, then simmer on low for 25 minutes, until thick and at least 165 °F (74 °C).",
+        "Taste, add salt if it needs any, and serve."
+      ],
+      "kid_info": { "skips": ["chili powder"], "notes": ["Take out a mild portion before the chili powder goes in, and simmer it apart."] }
+    },
+    {
+      "id": "chickpea-and-cucumber-wraps",
+      "title": "Chickpea and cucumber wraps",
+      "meal_type": "lunch",
+      "servings": 4,
+      "prep_minutes": 15,
+      "macros": { "kcal": 340, "protein": 14, "carbs": 54, "fat": 8 },
+      "ingredients": [
+        "1 can (15 oz) chickpeas, drained and rinsed",
+        "4 large flour tortillas",
+        "1 cucumber",
+        "1/2 cup plain Greek yogurt",
+        "2 cups baby spinach",
+        "1 lemon",
+        "1 clove garlic, minced",
+        "1/4 tsp salt"
+      ],
+      "steps": [
+        "Mash the chickpeas roughly with a fork, and leave some of them whole.",
+        "Stir in the yogurt, garlic, salt and the juice of half the lemon.",
+        "Cut the cucumber into thin sticks.",
+        "Divide the spinach, chickpeas and cucumber between the tortillas, roll them up tightly and cut them in half.",
+        "Eat them the same day, or keep the filling in the fridge for up to 3 days and roll them fresh."
+      ],
+      "kid_info": { "notes": ["Mash every chickpea for a small child."] }
+    },
+    {
+      "id": "sheet-pan-salmon-and-green-beans",
+      "title": "Sheet pan salmon and green beans",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 40,
+      "macros": { "kcal": 470, "protein": 33, "carbs": 27, "fat": 26 },
+      "ingredients": [
+        "1 1/4 lb salmon fillets",
+        "1 lb baby potatoes, halved",
+        "12 oz green beans, trimmed",
+        "2 tbsp olive oil",
+        "2 tsp Dijon mustard",
+        "1 lemon",
+        "3/4 tsp salt",
+        "1/4 tsp black pepper"
+      ],
+      "steps": [
+        "Heat the oven to 425 °F (220 °C).",
+        "Toss the potatoes with 1 tablespoon of the oil and a third of the salt on a large sheet pan. Roast for 15 minutes.",
+        "Push the potatoes to 1 side. Toss the green beans on the pan with the rest of the oil and another third of the salt.",
+        "Lay the salmon between them, skin side down. Spread it with the mustard, and season it with the pepper and the rest of the salt.",
+        "Roast for 12 to 14 minutes, until the salmon flakes and reaches 145 °F (63 °C).",
+        "Squeeze half of the lemon over everything and serve the rest in wedges."
+      ],
+      "kid_info": { "notes": ["Check the salmon for bones and flake it.", "Cut the potatoes and beans small."] }
+    },
+    {
+      "id": "egg-fried-rice",
+      "title": "Egg fried rice",
+      "meal_type": "lunch",
+      "servings": 4,
+      "prep_minutes": 60,
+      "macros": { "kcal": 370, "protein": 14, "carbs": 58, "fat": 9 },
+      "ingredients": [
+        "1 1/3 cups jasmine rice",
+        "4 eggs",
+        "1 cup frozen peas",
+        "2 carrots, diced small",
+        "3 green onions, sliced",
+        "2 cloves garlic, minced",
+        "2 tbsp soy sauce",
+        "1 tbsp vegetable oil"
+      ],
+      "steps": [
+        "Cook the rice as its package says. Spread it on a tray, let the steam out for 10 minutes, then chill it in the fridge for 30 minutes. Cold rice does not stick.",
+        "Beat the eggs. Heat 1 teaspoon of the oil in a large pan over medium-high heat, scramble the eggs until set, and move them to a plate.",
+        "Add the rest of the oil and the carrots, and fry for 4 minutes. Add the garlic and peas for 1 minute.",
+        "Add the rice and break up the lumps. Fry for 4 minutes, until it is steaming hot all the way through.",
+        "Stir in the soy sauce, eggs and green onions, and serve at once."
+      ],
+      "kid_info": { "notes": ["Go easy on the soy sauce, which is salty."] }
+    },
+    {
+      "id": "blueberry-banana-baked-oats",
+      "title": "Blueberry banana baked oats",
+      "meal_type": "breakfast",
+      "servings": 4,
+      "prep_minutes": 45,
+      "macros": { "kcal": 310, "protein": 12, "carbs": 50, "fat": 7 },
+      "ingredients": [
+        "2 cups rolled oats",
+        "2 ripe bananas",
+        "1 cup blueberries",
+        "2 eggs",
+        "1 1/2 cups milk",
+        "1 tsp baking powder",
+        "1 tsp ground cinnamon",
+        "1/4 tsp salt"
+      ],
+      "steps": [
+        "Heat the oven to 375 °F (190 °C) and grease an 8 inch square baking dish.",
+        "Mash the bananas in a large bowl. Whisk in the eggs and milk.",
+        "Stir in the oats, baking powder, cinnamon and salt, then fold in the blueberries.",
+        "Pour into the dish and bake for 30 to 35 minutes, until the middle is set and the top is golden.",
+        "Leave it for 10 minutes before you cut it. It keeps in the fridge for 4 days."
+      ],
+      "kid_info": { "notes": ["Squash the blueberries for a small child."] }
+    },
+    {
+      "id": "beef-and-broccoli-with-rice",
+      "title": "Beef and broccoli with rice",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 30,
+      "macros": { "kcal": 440, "protein": 32, "carbs": 49, "fat": 12 },
+      "ingredients": [
+        "1 lb flank steak",
+        "4 cups broccoli florets",
+        "1 cup jasmine rice",
+        "1/3 cup soy sauce",
+        "3 cloves garlic, minced",
+        "1 tbsp grated fresh ginger",
+        "1 tbsp brown sugar",
+        "1 tbsp cornstarch",
+        "1 tbsp vegetable oil"
+      ],
+      "steps": [
+        "Cook the rice as its package says.",
+        "Slice the steak thinly across the grain. Toss it with the cornstarch and 1 tablespoon of the soy sauce.",
+        "Stir the rest of the soy sauce with the sugar, ginger, garlic and 1/3 cup of water.",
+        "Heat the oil in a large pan over high heat. Sear the beef in 2 batches for 2 minutes each, and move it to a clean plate.",
+        "Add the broccoli and 1/4 cup of water, cover, and steam for 3 minutes, until bright and just tender.",
+        "Return the beef, pour in the sauce and simmer for 2 minutes, until it is thick and the beef reaches 145 °F (63 °C). Serve over the rice."
+      ],
+      "kid_info": { "notes": ["Cut the beef into small pieces across the grain.", "Serve the sauce on the side."] }
+    },
+    {
+      "id": "penne-with-white-beans-and-spinach",
+      "title": "Penne with white beans and spinach",
+      "meal_type": "dinner",
+      "servings": 4,
+      "prep_minutes": 30,
+      "macros": { "kcal": 570, "protein": 25, "carbs": 93, "fat": 12 },
+      "ingredients": [
+        "12 oz penne pasta",
+        "1 can (28 oz) crushed tomatoes",
+        "1 can (15 oz) white beans, drained and rinsed",
+        "3 cups baby spinach",
+        "1/2 cup grated Parmesan cheese",
+        "3 cloves garlic, sliced",
+        "2 tbsp olive oil",
+        "1/4 tsp red pepper flakes",
+        "1/2 tsp salt"
+      ],
+      "steps": [
+        "Boil the pasta in salted water for 1 minute less than its package says. Keep 1 cup of the water when you drain it.",
+        "While it boils, warm the oil and garlic in a large pan over medium-low heat for 2 minutes, until the garlic is just golden.",
+        "Add the pepper flakes, tomatoes and salt, and simmer for 10 minutes.",
+        "Stir in the beans and spinach for 2 minutes, until the spinach wilts.",
+        "Add the pasta and a splash of its water, and toss for 1 minute. Serve with the Parmesan."
+      ],
+      "kid_info": { "skips": ["red pepper flakes"], "notes": ["Leave out the pepper flakes, and add them at the table."] }
+    },
+    {
+      "id": "chicken-noodle-soup",
+      "title": "Chicken noodle soup",
+      "meal_type": "lunch",
+      "servings": 4,
+      "prep_minutes": 45,
+      "macros": { "kcal": 385, "protein": 35, "carbs": 41, "fat": 9 },
+      "ingredients": [
+        "1 lb boneless skinless chicken breasts",
+        "8 cups chicken broth",
+        "3 carrots, sliced",
+        "3 stalks celery, sliced",
+        "1 onion, chopped",
+        "6 oz egg noodles",
+        "1 tbsp olive oil",
+        "1/2 tsp dried thyme",
+        "1 bay leaf",
+        "1/2 tsp salt"
+      ],
+      "steps": [
+        "Heat the oil in a large pot over medium heat. Cook the onion, carrots and celery with the salt for 6 minutes.",
+        "Add the broth, thyme, bay leaf and chicken. Bring to a boil, then simmer gently for 15 minutes, until the chicken reaches 165 °F (74 °C).",
+        "Move the chicken to a clean board and shred it with 2 forks.",
+        "Boil the noodles in the broth for as long as their package says.",
+        "Take out the bay leaf, return the chicken and warm it through for 1 minute."
+      ],
+      "kid_info": { "notes": ["Cut the noodles short and let it cool to warm."] }
+    },
+    {
+      "id": "peanut-noodles-with-cucumber",
+      "title": "Peanut noodles with cucumber",
+      "meal_type": "lunch",
+      "servings": 4,
+      "prep_minutes": 20,
+      "macros": { "kcal": 390, "protein": 15, "carbs": 58, "fat": 12 },
+      "ingredients": [
+        "8 oz spaghetti",
+        "1/3 cup creamy peanut butter",
+        "3 tbsp soy sauce",
+        "2 tbsp rice vinegar",
+        "1 tbsp honey",
+        "1 clove garlic, minced",
+        "1 cucumber",
+        "2 carrots",
+        "3 green onions, sliced"
+      ],
+      "steps": [
+        "Cook the spaghetti as its package says. Keep 1/2 cup of the water, then drain it and rinse it under cold water.",
+        "Whisk the peanut butter, soy sauce, vinegar, honey and garlic with 1/4 cup of the warm pasta water until smooth.",
+        "Cut the cucumber into thin sticks and grate the carrots.",
+        "Toss the spaghetti with the sauce, and loosen it with more of the water if it is stiff.",
+        "Top with the cucumber, carrots and green onions. Eat it cold or at room temperature."
+      ],
+      "kid_info": { "notes": ["Contains peanuts.", "Honey is not safe for a baby under 1 year."] }
+    }
+  ],
+  "pantry": [
+    { "name": "Jasmine rice", "quantity": 5, "unit": "lb" },
+    { "name": "Boneless skinless chicken thighs", "quantity": 2.5, "unit": "lb" },
+    { "name": "Chicken broth", "quantity": 2, "unit": "quart" },
+    { "name": "Vegetable broth", "quantity": 2, "unit": "quart" },
+    { "name": "Red lentils", "quantity": 2, "unit": "lb" },
+    { "name": "Black beans", "quantity": 1, "unit": "can" },
+    { "name": "Kidney beans", "quantity": 2, "unit": "can" },
+    { "name": "Chickpeas", "quantity": 2, "unit": "can" },
+    { "name": "Diced tomatoes", "quantity": 4, "unit": "can" },
+    { "name": "Rolled oats", "quantity": 2, "unit": "lb" },
+    { "name": "Spaghetti", "quantity": 1, "unit": "lb" },
+    { "name": "Eggs", "quantity": 12, "unit": "count" },
+    { "name": "Milk", "quantity": 0.5, "unit": "gallon" },
+    { "name": "Plain Greek yogurt", "quantity": 2, "unit": "cup" },
+    { "name": "Onions", "quantity": 4, "unit": "count" },
+    { "name": "Garlic", "quantity": 10, "unit": "clove" },
+    { "name": "Carrots", "quantity": 2, "unit": "lb" },
+    { "name": "Lemons", "quantity": 4, "unit": "count" },
+    { "name": "Bananas", "quantity": 5, "unit": "count" },
+    { "name": "Green onions", "quantity": 6, "unit": "count" },
+    { "name": "Baby spinach", "quantity": 5, "unit": "oz" },
+    { "name": "Frozen peas", "quantity": 1, "unit": "lb" },
+    { "name": "Olive oil", "quantity": 1, "unit": "bottle", "is_staple": true },
+    { "name": "Vegetable oil", "quantity": 1, "unit": "bottle", "is_staple": true },
+    { "name": "Soy sauce", "quantity": 1, "unit": "bottle", "is_staple": true },
+    { "name": "Ground cumin", "quantity": 1, "unit": "jar", "is_staple": true },
+    { "name": "Chili powder", "quantity": 1, "unit": "jar", "is_staple": true },
+    { "name": "Dried oregano", "quantity": 1, "unit": "jar", "is_staple": true },
+    { "name": "Ground cinnamon", "quantity": 1, "unit": "jar", "is_staple": true },
+    { "name": "Baking powder", "quantity": 1, "unit": "can", "is_staple": true }
+  ],
+  "plan": {
+    "slots": {
+      "monLunch": "red-lentil-and-tomato-soup",
+      "monDinner": "lemon-garlic-chicken-and-rice",
+      "tueLunch": "red-lentil-and-tomato-soup",
+      "tueDinner": "black-bean-tacos-with-lime-slaw",
+      "wedLunch": "chickpea-and-cucumber-wraps",
+      "wedDinner": "turkey-and-bean-chili",
+      "thuLunch": "chicken-noodle-soup",
+      "thuDinner": "sheet-pan-salmon-and-green-beans",
+      "friDinner": "penne-with-white-beans-and-spinach"
+    },
+    "batch1_day": "Sunday",
+    "batch2_day": "Wednesday"
+  },
+  "targets": {
+    "alex": { "kcal": 2200, "protein_min": 110, "protein_max": 150 },
+    "sam": { "kcal": 1900, "protein_min": 90, "protein_max": 120 },
+    "robin": { "rule": "A fruit or a vegetable at every meal" }
+  }
+}

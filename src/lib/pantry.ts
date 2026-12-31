@@ -72,7 +72,7 @@ function readValues(body: Record<string, unknown>, before: PantryItem | null, ad
   const name = fields.text("name", { fallback: before?.name });
   if (name !== "" && normalizedName(name) === "") fields.problem("name", "has to hold a letter or a digit");
   const sentGrams = typeof fields.raw("grams") === "number" ? fields.number("grams") : null;
-  const sentAmount = fields.has("quantity") || fields.has("unit");
+  const sentAmount = (fields.raw("quantity") ?? fields.raw("unit") ?? null) !== null;
   const onlyWeight = adds && !sentAmount && sentGrams !== null;
   const quantity = onlyWeight ? sentGrams : fields.number("quantity", { fallback: adds ? 1 : before?.quantity ?? 1 });
   const unit = onlyWeight ? "g" : fields.text("unit", { max: 40, fallback: before?.unit ?? "count" }) || "count";

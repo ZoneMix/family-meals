@@ -8,7 +8,7 @@ const MAX_SERVINGS = 50;
 const listIn = (variable: string) => [...new Set((process.env[variable] ?? "").split(",").map((part) => part.trim()).filter(Boolean))];
 
 /** Goes into a header and into the log, so it is plain ASCII whatever alphabet the name is in. */
-const keyOf = (name: string) => encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"));
+export const keyOf = (name: string) => encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"));
 
 /** Who the app is for, and the settings it cannot use as they are. */
 export function readHousehold(): { household: Household; problems: string[] } {

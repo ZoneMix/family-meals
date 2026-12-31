@@ -65,6 +65,12 @@ test.each([
   expect((await call(botPantry.GET, { bot: "someone" })).status).toBe(401);
 });
 
+test.each(["Zoë", "Mary Ann", " alex ", "mary_ann", "Mealie import"])("a bot in MEALS_BOT_TOKENS cannot be called %j, which a person or the app is", async (name) => {
+  vi.stubEnv("MEALS_PEOPLE", "Alex, Zoë, Mary Ann");
+  vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ [name]: bearer("someone") }));
+  expect((await call(botPantry.GET, { bot: "someone" })).status).toBe(401);
+});
+
 test("a token that is too short does not turn off a good one for the same bot", async () => {
   vi.stubEnv("MEALS_TOKEN_SHOP_BOT", "short");
   vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ "shop-bot": bearer("shop-bot") }));

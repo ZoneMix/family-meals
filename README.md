@@ -25,10 +25,18 @@ You need Node 22.18 or newer.
 
 ```sh
 npm install
-npm run dev
+MEALS_PEOPLE="Alex, Sam" MEALS_KIDS=Robin npm run dev
 ```
 
-The app opens on http://localhost:3220. Without `DATABASE_URL`, development keeps its data in the `.pglite` folder, and `npm run reset` empties it.
+The app opens on http://localhost:3220, with nothing in it. In a second terminal, this moves in a made-up household:
+
+```sh
+npm run example
+```
+
+It adds 12 recipes you can really cook, a stocked pantry, a planned week and daily targets. They are in `examples/household.json`. The recipes were written for this project, and their macros are estimates. The people and their targets are invented.
+
+Without `DATABASE_URL`, development keeps its data in the `.pglite` folder. To empty it, stop the app and run `npm run reset`.
 
 ## Run it at home
 

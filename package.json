@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p ${PORT:-3220}",
     "migrate": "node scripts/migrate.mjs",
+    "example": "node scripts/example.mjs",
     "import:mealie": "node --env-file-if-exists=.env.local scripts/import-mealie.mjs",
     "icons": "node scripts/icons.mjs",
     "reset": "rm -rf .pglite",
