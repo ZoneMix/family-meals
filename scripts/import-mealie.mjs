@@ -1,6 +1,7 @@
 // Copies recipes and photos from Mealie into the book. It only ever reads from Mealie.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { photosFolder } from "../src/lib/images.ts";
 import { importMealie } from "./mealie/import.ts";
 
 const setting = (name) => process.env[name]?.trim() ?? "";
@@ -20,7 +21,7 @@ try {
   if (canvasFile !== "" && !hasCanvas) console.error(`import: ${canvasFile} is not there, so only Mealie is read`);
   const summary = await importMealie({
     baseUrl: setting("MEALIE_BASE_URL"),
-    photosDir: setting("PHOTOS_DIR") || "/data/photos",
+    photosDir: photosFolder(),
     canvas: hasCanvas ? await readFile(canvasFile, "utf8") : null,
   });
   console.log(JSON.stringify(summary));

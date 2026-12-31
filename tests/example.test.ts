@@ -1,19 +1,28 @@
-import { expect, test } from "vitest";
+import { readFile } from "node:fs/promises";
+import { afterEach, expect, test, vi } from "vitest";
 import example from "../examples/household.json";
 import * as groceries from "@/app/api/groceries/route";
 import * as pantry from "@/app/api/pantry/route";
 import * as plan from "@/app/api/plan/route";
+import * as photo from "@/app/api/recipes/[id]/photo/route";
 import * as recipes from "@/app/api/recipes/route";
 import { canMake, shelfFrom } from "@/lib/food/can-make";
 import type { GroceryList, PantryItem, Recipe, RecipeCard } from "@/lib/types";
 import { call, clean, WEEK } from "./help";
 
+afterEach(() => vi.unstubAllEnvs());
+
 test("the example household loads whole, and shows a book with something to cook, to shop for and to plan", async () => {
   await clean();
+  vi.stubEnv("PHOTOS_DIR", "examples/photos");
+  const credits = await readFile("examples/photos/CREDITS.md", "utf8");
   for (const body of example.recipes) {
     const { status, data } = await call<{ recipe: Recipe }>(recipes.POST, { body });
     expect(status, JSON.stringify(data)).toBe(201);
     expect([data.recipe.macros_unverified, data.recipe.needs_review], body.id).toEqual([false, false]);
+    const shown = await photo.GET(new Request("http://meals.test/"), { params: Promise.resolve({ id: body.id }) });
+    expect([shown.status, shown.headers.get("content-type")], body.id).toEqual([200, "image/webp"]);
+    expect(credits).toContain(`${body.photo_filename}\` | [`);
     const names = data.recipe.ingredients.map(({ name }) => name.toLowerCase());
     for (const skipped of data.recipe.kid_info?.skips ?? []) expect(names, body.id).toContain(skipped);
   }

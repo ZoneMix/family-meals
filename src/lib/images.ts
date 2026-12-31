@@ -15,7 +15,7 @@ export function imageKind(bytes: Uint8Array): ImageKind | null {
   return null;
 }
 
-export const photosFolder = () => process.env.PHOTOS_DIR?.trim() || "/data/photos";
+export const photosFolder = () => process.env.PHOTOS_DIR?.trim() || (process.env.NODE_ENV === "production" ? "/data/photos" : ".photos");
 export const pantryFolder = () => path.join(/* turbopackIgnore: true */ photosFolder(), "pantry");
 
 /** `name` is always one this app made. Renamed into place, so half a photo never looks finished. */

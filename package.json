@@ -15,7 +15,7 @@
     "example": "node scripts/example.mjs",
     "import:mealie": "node --env-file-if-exists=.env.local scripts/import-mealie.mjs",
     "icons": "node scripts/icons.mjs",
-    "reset": "rm -rf .pglite",
+    "reset": "rm -rf .pglite .photos",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test"

@@ -44,6 +44,7 @@ jobs:
         run: |
           docker compose exec -T app node scripts/example.mjs
           curl -fsS http://127.0.0.1:3220/healthz | grep '"recipes":12'
+          curl -fsS -o "$RUNNER_TEMP/photo.webp" http://127.0.0.1:3220/api/recipes/egg-fried-rice/photo
           if docker compose exec -T app node scripts/example.mjs recipes; then exit 1; fi
           curl -fsS http://127.0.0.1:3220/healthz | grep '"recipes":12'
       - name: A second setup leaves the settings alone

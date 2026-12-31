@@ -2,12 +2,14 @@
 
 A self-hosted app for a family's recipes, weekly plan, pantry and grocery list. It installs on a phone, works without a connection, and gives household bots an API to the same data.
 
-![The recipe book, the week's plan, the pantry and the grocery list on a phone](docs/screens.png)
+<p align="center"><img src="docs/demo.gif" width="400" alt="A run through the app on a phone: finding a recipe the pantry can make, planning it for Friday lunch, checking off groceries, and scanning a box of oats into the pantry"></p>
 
 - **Recipe book.** Add a recipe from a link or type it in. Each one says whether the pantry has what it needs.
 - **Week plan.** Lunch and dinner from Monday to Friday, with 2 days to cook ahead and daily targets for each person.
 - **Pantry.** Scan a barcode, take a photo for a bot to list, or type an item. A scanned food gets a score out of 100.
 - **Grocery list.** What the plan needs, less what the pantry has.
+
+![The recipe book, the week's plan, the pantry and the grocery list on a phone](docs/screens.png)
 
 ## Set it up with your agent
 
@@ -34,9 +36,9 @@ The app opens on http://localhost:3220, with nothing in it. In a second terminal
 npm run example
 ```
 
-It adds 12 recipes you can really cook, a stocked pantry, a planned week and daily targets. They are in `examples/household.json`. The recipes were written for this project, and their macros are estimates. The people and their targets are invented.
+It adds 12 recipes you can really cook, with photos, and a stocked pantry, a planned week and daily targets. The recipes were written for this project, and their macros are estimates. The people and their targets are invented. The photos show the same or a similar dish, and [their credits](examples/photos/CREDITS.md) name who took them.
 
-Without `DATABASE_URL`, development keeps its data in the `.pglite` folder. To empty it, stop the app and run `npm run reset`.
+Without `DATABASE_URL`, development keeps its data in the `.pglite` folder and its photos in `.photos`. To empty both, stop the app and run `npm run reset`.
 
 ## Run it at home
 
@@ -67,7 +69,7 @@ docker run --env-file .env -p 127.0.0.1:3220:3220 -v meals-photos:/data/photos f
 | `MEALS_BOT_TOKENS` | More bots, as a JSON object of name to token. |
 | `PLAN_WEBHOOK_URL`, `PLAN_WEBHOOK_SECRET` | Where to post when a week is ready, and the key that signs it. |
 | `OPEN_FOOD_FACTS_URL` | Where barcodes are looked up, if not at https://world.openfoodfacts.org. |
-| `PHOTOS_DIR` | Where photos are kept. The default is `/data/photos`. |
+| `PHOTOS_DIR` | Where photos are kept. The default is `/data/photos`, or `.photos` in development. |
 | `MEALS_PORT` | The port Compose opens on the host. The default is 3220. |
 | `PORT` | The port the app listens on. Compose sets it. The default is 3220. |
 

@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .pglite/
+.photos/
 .env*
 test-results/
 playwright-report/

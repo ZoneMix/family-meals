@@ -2,6 +2,7 @@ node_modules
 .next
 .git
 .pglite
+.photos
 .env*
 test-results
 playwright-report

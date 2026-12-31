@@ -2,6 +2,7 @@
   "recipes": [
     {
       "id": "lemon-garlic-chicken-and-rice",
+      "photo_filename": "lemon-garlic-chicken-and-rice.webp",
       "title": "Lemon garlic chicken and rice",
       "meal_type": "dinner",
       "servings": 4,
@@ -31,6 +32,7 @@
     },
     {
       "id": "black-bean-tacos-with-lime-slaw",
+      "photo_filename": "black-bean-tacos-with-lime-slaw.webp",
       "title": "Black bean tacos with lime slaw",
       "meal_type": "dinner",
       "servings": 4,
@@ -59,6 +61,7 @@
     },
     {
       "id": "red-lentil-and-tomato-soup",
+      "photo_filename": "red-lentil-and-tomato-soup.webp",
       "title": "Red lentil and tomato soup",
       "meal_type": "lunch",
       "servings": 4,
@@ -87,6 +90,7 @@
     },
     {
       "id": "turkey-and-bean-chili",
+      "photo_filename": "turkey-and-bean-chili.webp",
       "title": "Turkey and bean chili",
       "meal_type": "dinner",
       "servings": 4,
@@ -116,6 +120,7 @@
     },
     {
       "id": "chickpea-and-cucumber-wraps",
+      "photo_filename": "chickpea-and-cucumber-wraps.webp",
       "title": "Chickpea and cucumber wraps",
       "meal_type": "lunch",
       "servings": 4,
@@ -142,6 +147,7 @@
     },
     {
       "id": "sheet-pan-salmon-and-green-beans",
+      "photo_filename": "sheet-pan-salmon-and-green-beans.webp",
       "title": "Sheet pan salmon and green beans",
       "meal_type": "dinner",
       "servings": 4,
@@ -169,6 +175,7 @@
     },
     {
       "id": "egg-fried-rice",
+      "photo_filename": "egg-fried-rice.webp",
       "title": "Egg fried rice",
       "meal_type": "lunch",
       "servings": 4,
@@ -195,6 +202,7 @@
     },
     {
       "id": "blueberry-banana-baked-oats",
+      "photo_filename": "blueberry-banana-baked-oats.webp",
       "title": "Blueberry banana baked oats",
       "meal_type": "breakfast",
       "servings": 4,
@@ -221,6 +229,7 @@
     },
     {
       "id": "beef-and-broccoli-with-rice",
+      "photo_filename": "beef-and-broccoli-with-rice.webp",
       "title": "Beef and broccoli with rice",
       "meal_type": "dinner",
       "servings": 4,
@@ -249,6 +258,7 @@
     },
     {
       "id": "penne-with-white-beans-and-spinach",
+      "photo_filename": "penne-with-white-beans-and-spinach.webp",
       "title": "Penne with white beans and spinach",
       "meal_type": "dinner",
       "servings": 4,
@@ -276,6 +286,7 @@
     },
     {
       "id": "chicken-noodle-soup",
+      "photo_filename": "chicken-noodle-soup.webp",
       "title": "Chicken noodle soup",
       "meal_type": "lunch",
       "servings": 4,
@@ -304,6 +315,7 @@
     },
     {
       "id": "peanut-noodles-with-cucumber",
+      "photo_filename": "peanut-noodles-with-cucumber.webp",
       "title": "Peanut noodles with cucumber",
       "meal_type": "lunch",
       "servings": 4,
