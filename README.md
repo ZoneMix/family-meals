@@ -60,7 +60,8 @@ docker run --env-file .env -p 127.0.0.1:3220:3220 -v meals-photos:/data/photos f
 | `PLAN_WEBHOOK_URL`, `PLAN_WEBHOOK_SECRET` | Where to post when a week is ready, and the key that signs it. |
 | `OPEN_FOOD_FACTS_URL` | Where barcodes are looked up, if not at https://world.openfoodfacts.org. |
 | `PHOTOS_DIR` | Where photos are kept. The default is `/data/photos`. |
-| `PORT` | The default is 3220. |
+| `MEALS_PORT` | The port Compose opens on the host. The default is 3220. |
+| `PORT` | The port the app listens on. Compose sets it. The default is 3220. |
 
 Renaming someone in `MEALS_PEOPLE` makes a new person, whose targets start empty. Every change is written to `audit_log` with who made it.
 
@@ -70,7 +71,7 @@ Renaming someone in `MEALS_PEOPLE` makes a new person, whose targets start empty
 MEALIE_BASE_URL=https://recipes.example.com npm run import:mealie
 ```
 
-The import only reads from Mealie. It copies every recipe and photo, and running it again changes only what changed in Mealie. It needs `DATABASE_URL`, and in a running container it is `node scripts/import-mealie.mjs`.
+The import only reads from Mealie, and only what Mealie shows to guests in its `home` group. It copies every recipe and photo, and running it again changes only what changed in Mealie. It needs `DATABASE_URL`, and in a running container it is `node scripts/import-mealie.mjs`.
 
 `CANVAS_FILE` can name a file that adds macros, gram estimates, meal types and kid notes. `scripts/mealie/canvas.ts` describes it. Later imports without the file keep them.
 

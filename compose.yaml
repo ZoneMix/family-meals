@@ -9,7 +9,7 @@ services:
       PHOTOS_DIR: /data/photos
     ports:
       # The app has no sign-in, so only a proxy on this machine can reach it.
-      - 127.0.0.1:3220:3220
+      - 127.0.0.1:${MEALS_PORT:-3220}:3220
     volumes:
       - photos:/data/photos
     depends_on:

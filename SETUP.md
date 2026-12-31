@@ -1,8 +1,8 @@
 # Set up Family Meals
 
-These steps are for an agent setting the app up for someone, and they work by hand too. You need `git`, `openssl` and Docker with Compose, on macOS, Linux or WSL. Pick a computer that stays on, because phones reach the app through it.
+These steps are for an agent setting the app up for someone, and they work by hand too. Use a computer that stays on, because phones reach the app through it. It needs `git`, `openssl` and Docker with Compose, on macOS, Linux or WSL.
 
-If Docker is missing, ask the person before you install it.
+Check that Docker is there and running with `docker compose version` and `docker info`. If it is not, ask the person before you install or start it.
 
 ## Before you start
 
@@ -11,18 +11,22 @@ Ask the person these questions in 1 message. Use the default for anything they s
 | Question | Default |
 | --- | --- |
 | Who will use the app? First names are enough. | Nobody, and changes are then not signed with a name |
-| Which children only need daily targets? | None |
+| Which children need daily targets but will not use the app? | None |
 | Which stores do you shop at? | Costco, Walmart, Target |
 | How many servings is each planned meal? | 2 |
 | Which time zone are you in? | The one this computer uses |
+| How should phones reach it? By Tailscale, by a proxy you already have, or not at all? | Not at all |
+| Do you have recipes in Mealie? At which address? | No |
 
 Keep to these 3 rules.
 
-- **Never print a secret.** They are all in `.env`. Do not show that file, and do not run `docker compose config`, which prints them too.
+- **Never print a secret.** They are all in `.env`. No step needs you to read that file. Do not run `docker compose config`, which prints them too.
 - **Never open the app to other machines without a sign-in in front.** It has none of its own, so anyone who reaches it can change everything.
-- **Never replace a `.env` that is already there.** The app has then been set up before, and a new password would lock it out of its own database. Go to [Update](#update) instead.
+- **Never set it up twice.** If `.env` is there, or `docker volume ls` shows `family-meals_database`, the app was set up before. A new password would lock it out of its own database, so go to [Update](#update) or ask the person.
 
 ## 1. Get the code
+
+Pick a folder that will stay, such as the person's home folder.
 
 ```sh
 git clone https://github.com/ZoneMix/family-meals.git
@@ -31,7 +35,9 @@ cd family-meals
 
 ## 2. Write the settings
 
-Put the person's answers in place of the examples. `HELPER_BOT` is the name your own changes are signed with. An agent can put its own there, such as `CLAUDE_BOT`, and has to use it in the later steps too. The command stops with an error if `.env` is already there.
+Put the person's answers in place of the examples. Accents, spaces and apostrophes are fine. `HELPER_BOT` is the bot you act as later on, so leave it as it is or change it in every step.
+
+If port 3220 is taken, add a line such as `echo "MEALS_PORT=3221"` and use that number from here on.
 
 ```sh
 (
@@ -49,7 +55,7 @@ Put the person's answers in place of the examples. `HELPER_BOT` is the name your
 )
 ```
 
-The [README](README.md#settings) lists the other settings. After a change to `.env`, run the next step again.
+The command stops with an error if `.env` is already there. The [README](README.md#settings) lists the other settings. After a change to `.env`, run the next step again.
 
 ## 3. Start it
 
@@ -63,44 +69,44 @@ docker compose up -d --build --wait
 
 ```sh
 curl -fsS http://127.0.0.1:3220/healthz
-token=$(sed -n 's/^MEALS_TOKEN_HELPER_BOT=//p' .env)
-curl -fsS -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $token" http://127.0.0.1:3220/api/bot/plan
+docker compose exec -T app node scripts/bot.mjs helper-bot GET plan
 ```
 
-The first answer has `"ok":true`, and the second is `200`. If not, `docker compose logs --tail 50 app` says why. When port 3220 is taken, change the first `3220` under `ports` in `compose.yaml`, and use the new number from here on.
+The first answer has `"ok":true`. The second is this week's plan, with a target for each person. If either fails, `docker compose logs --tail 50 app` says why.
 
 ## 5. Open it on a phone
 
-The app now answers on this computer only. Ask the person which of these they want.
+The app now answers on this computer only, at `http://127.0.0.1:3220`.
 
-- **They use Tailscale.** `tailscale serve --bg 3220` prints an https address that only devices on their tailnet can open. Linux needs `sudo` for it. Do not use `tailscale funnel`, which is open to the internet.
-- **They have a proxy with https and a sign-in.** Point it at `http://127.0.0.1:3220`. Let `/api/bot/` and `/healthz` through without the sign-in, because bots send their own token. Allow requests of 16 MB, for pantry photos.
-- **Neither.** Leave it on this computer, at `http://127.0.0.1:3220`. Do not forward a port or change the `127.0.0.1` in `compose.yaml`.
+- **By Tailscale.** Run `tailscale serve status` first, and ask before you replace anything it lists. Then `tailscale serve --bg 3220` prints an https address for the devices on their tailnet. It may first print a link the person has to open to allow that. Linux needs `sudo`. Being on the tailnet is then the only sign-in, so say that everyone they share it with can change everything. Never use `tailscale funnel`, which is open to the internet.
+- **By a proxy with https and a sign-in.** Point it at `http://127.0.0.1:3220`. Let `/api/bot/` and `/healthz` through without the sign-in, because bots send their own token. Allow requests of 16 MB, for pantry photos.
+- **Not at all.** Leave it as it is. Do not forward a port or change the `127.0.0.1` in `compose.yaml`.
 
 On the phone, open the address, pick a name at the top and add the page to the home screen. The barcode scanner needs the https address.
 
 ## 6. Add recipes
 
-For recipes in Mealie, this copies them all and only reads from Mealie:
+From Mealie, this copies every recipe and changes nothing there. It needs no token, because it reads the recipes Mealie shows to guests in its `home` group. If those are private, it stops with an error. The address has to work from inside a container.
 
 ```sh
-docker compose exec -e MEALIE_BASE_URL=https://recipes.example.com app node scripts/import-mealie.mjs
+docker compose exec -T -e MEALIE_BASE_URL=https://recipes.example.com app node scripts/import-mealie.mjs
 ```
 
-For recipes on websites, send each link to the bot API. The person then approves each one under "Add recipe".
+From a website, send the link. The person then approves the recipe under "Add recipe".
 
 ```sh
-token=$(sed -n 's/^MEALS_TOKEN_HELPER_BOT=//p' .env)
-curl -fsS -X POST http://127.0.0.1:3220/api/bot/recipes/import \
-  -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-  -d '{"url":"https://www.example.com/a-recipe"}'
+docker compose exec -T app node scripts/bot.mjs helper-bot POST recipes/import '{"url":"https://www.example.com/a-recipe"}'
 ```
 
-[docs/API.md](docs/API.md) covers what else an agent can do. It can plan the week, finish a link that had no recipe, and list what a pantry photo shows.
+## 7. Keep helping
+
+`scripts/bot.mjs` takes a method, an address after `/api/bot/`, and a JSON body, all from [docs/API.md](docs/API.md). For a photo, end the command with `> photo.jpg`. An agent on another computer sends its token as that page describes. Agents can plan the week, finish a link that had no recipe, and list what a pantry photo shows.
+
+A week holds a lunch and a dinner from Monday to Friday. Ask about allergies, foods to avoid and daily targets before you plan one.
 
 ## When you are done
 
-Tell the person the address to open and the folder the app is in. Show them how to update it and back it up. Say that `.env` in that folder holds the passwords, and whether you kept a copy of the bot's token.
+Tell the person the address to open and the folder the app is in. Show them how to update it and back it up. Say that `.env` in that folder holds the passwords, and that they need it as well as a backup.
 
 ## Update
 
@@ -111,9 +117,13 @@ docker compose up -d --build --wait
 
 ## Back up
 
+This makes a folder next to the app. Copy it to another disk.
+
 ```sh
-docker compose exec -T db pg_dump -U meals meals > meals-backup.sql
-docker compose cp app:/data/photos meals-photos
+backup="../family-meals-$(date +%Y-%m-%d-%H%M)"
+mkdir "$backup"
+docker compose exec -T db pg_dump -U meals meals > "$backup/meals.sql"
+docker compose cp app:/data/photos "$backup/photos"
 ```
 
 `docker compose down` stops the app and keeps its data. Adding `-v` deletes every recipe, plan and photo, so ask the person first.
