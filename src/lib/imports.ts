@@ -3,11 +3,12 @@ import type { Query } from "./db";
 import { AppError } from "./errors";
 import { diffAgainst } from "./diff";
 import { choiceParam, Fields, requireUuid } from "./fields";
+import { weightFor } from "./food/allocate";
 import { normalizedName } from "./food/names";
 import { guessSection } from "./food/sections";
 import { canonicalUnit, round } from "./food/units";
 import type { Writing } from "./http";
-import { findPantry, listPantry, savePantry, weightFor } from "./pantry";
+import { listPantry, savePantry } from "./pantry";
 import { markItemized } from "./pantry-photos";
 import type { ImportItem, PantryItem, PhotoImport } from "./types";
 
@@ -96,16 +97,14 @@ export async function applyImport(call: Writing): Promise<{ import: PhotoImport;
   fields.done();
   const changes: { item: PantryItem; before: PantryItem | null }[] = [];
   for (const line of mergeRepeats(lines)) {
-    const before = await findPantry(call.q, line.item);
-    const item = await savePantry(call.q, call.actor, {
+    changes.push(await savePantry(call.q, call.actor, line.item, (before) => ({
       name: before?.name ?? line.item,
       quantity: line.quantity,
       unit: line.unit,
       grams: weightFor(line.item, line.quantity, line.unit, before),
       category: before?.category ?? guessSection(line.item),
       is_staple: before?.is_staple ?? false,
-    });
-    changes.push({ item, before });
+    })));
   }
   const reviewed = await review(call, pending.id, "applied");
   await audit(call, {

@@ -14,8 +14,9 @@ export function AddRecipe({ open, onClose }: { open: boolean; onClose: () => voi
     // A new key empties the form. Closing the sheet without saving keeps what was typed.
     setSaved(saved + 1);
     onClose();
-    if (outcome.state === "saved") go({ recipe: outcome.data.recipe.id });
-    else say("The recipe is kept on this phone and goes into the book once you are back online.");
+    if (outcome.state === "waiting") say("The recipe is kept on this phone and goes into the book once you are back online.");
+    else if (outcome.data.recipe) go({ recipe: outcome.data.recipe.id });
+    else say("The recipe is in the book.");
   };
   return (
     <Dialog open={open} onClose={onClose} label="Add recipe">

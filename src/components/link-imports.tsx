@@ -37,7 +37,7 @@ export function LinkScreen() {
   const save = (event: FormEvent) => {
     event.preventDefault();
     run(async () => {
-      const outcome = await send<Partial<Imported>>({ method: "POST", path: IMPORTS, body: { url: url.trim() }, label: "The recipe link" });
+      const outcome = await send<Imported>({ method: "POST", path: IMPORTS, body: { url: url.trim() }, label: "The recipe link" });
       setUrl("");
       if (outcome.state === "waiting") say("The link is kept on this phone and goes out once you are back online.");
       else if (outcome.data.recipe) go({ recipe: outcome.data.recipe.id });

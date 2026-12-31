@@ -51,7 +51,7 @@ test("sections and steps become 1 list, with each section named at its first ste
 });
 
 test("steps written as 1 piece of HTML are split, and encoded characters are read", () => {
-  expect(read({ ...tacos, name: "So\u0001up \u202eoga\u2066 pie" }).recipe?.title).toBe("So up oga pie");
+  expect(read({ ...tacos, name: "So\u0001up \u202eoga\u2066\u061c pie" }).recipe?.title).toBe("So up oga pie");
   const { recipe } = read({ ...tacos, name: "Mac &amp; Cheese", recipeIngredient: ["&amp;frac12; cup <b>milk</b>", "2 cups&nbsp;cheddar", " "], recipeInstructions: "<ol><li>Boil at 350&#176;.</li><li>Mix.</li></ol>" });
   expect(recipe).toMatchObject({ title: "Mac & Cheese", ingredients: ["½ cup milk", "2 cups cheddar"], steps: ["Boil at 350°.", "Mix."] });
 });

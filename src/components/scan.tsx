@@ -83,7 +83,10 @@ function AddScanned({ start, pantry, categories, onDone }: Shelf & { start: Item
     }
     const outcome = await send<{ item: PantryItem }>({ method: "POST", path: "/api/pantry", body: { ...values, add: true }, label: name });
     if (outcome.state === "waiting") say(`${name} is added. ${LATER}`);
-    else say(`The pantry now has ${name}: ${formatAmount(outcome.data.item.quantity, outcome.data.item.unit)}.`);
+    else {
+      const { item } = outcome.data;
+      say(item ? `The pantry now has ${name}: ${formatAmount(item.quantity, item.unit)}.` : `${name} is in the pantry.`);
+    }
     onDone();
   };
   return (

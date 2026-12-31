@@ -1,6 +1,5 @@
-import { addTo } from "@/lib/food/allocate";
+import { addTo, weightFor } from "@/lib/food/allocate";
 import { normalizedName } from "@/lib/food/names";
-import { weigh } from "@/lib/food/units";
 import {
   SLOTS, type GroceryList, type LinkImports, type PantryItem, type PantryPhoto, type PhotoImport, type PlanReply, type Recipe, type RecipeCard,
   type SlotKey, type Slots,
@@ -69,7 +68,7 @@ function pantryWith(items: PantryItem[], change: Queued): PantryItem[] {
     const { add, ...sent } = body;
     const next = { ...(known ?? blank), ...sent };
     const { name, quantity, unit } = next;
-    return put(items, add ? { ...next, ...addTo(known ?? null, { quantity, unit, grams: weigh(quantity, unit, name)?.grams ?? null }) } : next);
+    return put(items, add ? { ...next, ...addTo(known ?? null, { quantity, unit, grams: weightFor(name, quantity, unit, known ?? null) }) } : next);
   }
   if (change.path !== "/api/groceries/bought") return items;
   const grams = Number(body.grams);

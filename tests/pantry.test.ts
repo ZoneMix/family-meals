@@ -5,6 +5,11 @@ import * as apply from "@/app/api/pantry/photo-imports/[id]/apply/route";
 import * as dismiss from "@/app/api/pantry/photo-imports/[id]/dismiss/route";
 import * as imports from "@/app/api/pantry/photo-imports/route";
 import * as pantry from "@/app/api/pantry/route";
+import { withChanges } from "@/client/overlay";
+import { sql, tx, type Query } from "@/lib/db";
+import { addBought } from "@/lib/groceries";
+import type { Writing } from "@/lib/http";
+import { upsertPantry } from "@/lib/pantry";
 import type { PantryItem, PhotoImport } from "@/lib/types";
 import { addPantry, call, clean, lastAudit, shelf, useBots } from "./help";
 
@@ -120,6 +125,40 @@ test("adding goes on top of what is there now, and the log says how much was add
   // Left out, the amount is 1 more, and never the shelf's own amount again.
   expect((await add({})).data.item.quantity).toBe(1501);
   expect((await call<{ item: PantryItem }>(pantry.POST, { body: { name: "Capers", quantity: 2, unit: "jar", add: true } })).data.item.quantity).toBe(2);
+});
+
+test("a weight on its own is all that is added", async () => {
+  await addPantry({ name: "Rice", quantity: 2, unit: "lb" });
+  const { data } = await call<{ item: PantryItem }>(pantry.POST, { body: { name: "Rice", grams: 226.8, add: true } });
+  expect(data.item.quantity).toBeCloseTo(2.5, 2);
+  expect(data.item.grams).toBeCloseTo(1134, 0);
+});
+
+test.each([
+  ["a scan", upsertPantry, { quantity: 1, unit: "carton", add: true }],
+  ["a checked-off grocery", addBought, { quantity: 1, unit: "carton" }],
+] as const)("%s counts when another phone adds the same new food at the same moment", async (_, add, amount) => {
+  const phone = (q: Query, actor: string): Promise<{ item: PantryItem }> => add({
+    q, actor, url: new URL("http://meals.test"), id: "", headers: new Headers(), body: { name: "Oat milk", ...amount }, requestId: null, afterCommit: () => undefined,
+  } as Writing);
+  let other: Promise<unknown> | null = null;
+  // The other phone saves right after this one looked and found nothing there to lock.
+  const slow: Query = async <T>(text: string, params?: unknown[]) => {
+    const rows = await sql<T>(text, params);
+    if (/for update/.test(text) && other === null) await (other = tx((q) => phone(q, "sam")));
+    return rows;
+  };
+  await phone(slow, "alex");
+  expect(await shelf("Oat milk")).toMatchObject({ quantity: 2, unit: "carton" });
+});
+
+test("a phone without a connection shows the weight the server will work out", async () => {
+  const salsa = await addPantry({ name: "Salsa", quantity: 2, unit: "jar", grams: 900 });
+  const body = { name: "Salsa", quantity: 1, unit: "jar", add: true };
+  const change = { method: "POST", path: "/api/pantry", body, label: "", id: "1", user: "alex", at: "2027-01-04T15:00:00Z" } as const;
+  const shown = withChanges("/api/pantry", { items: [salsa] }, [change], []) as { items: PantryItem[] };
+  expect(shown.items).toMatchObject([{ quantity: 3, grams: 1350 }]);
+  expect((await call<{ item: PantryItem }>(pantry.POST, { body })).data.item).toMatchObject({ quantity: 3, grams: 1350 });
 });
 
 test("an amount that cannot be added up is refused, and the shelf keeps what it had", async () => {

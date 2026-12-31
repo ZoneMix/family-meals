@@ -15,7 +15,7 @@ const decoded = (text: string) =>
   );
 
 /** Control characters, and the marks that make the letters after them read in another direction. */
-const UNSEEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+const UNSEEN = /[\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
 
 /** The words in a piece of HTML. Sites often encode it twice, as in &amp;frac12;. */
 export const plainText = (html: string): string =>

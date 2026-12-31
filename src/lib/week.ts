@@ -8,9 +8,20 @@ function mondayOf(date: Date): string {
   return iso(new Date(date.getTime() - back * DAY));
 }
 
+/** The household's time zone, or the server's own when none is set or nobody knows the one that is. */
+export function readZone(): { timeZone: string | undefined; problems: string[] } {
+  const timeZone = process.env.MEALS_TIMEZONE?.trim() || undefined;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone });
+    return { timeZone, problems: [] };
+  } catch {
+    return { timeZone: undefined, problems: ["MEALS_TIMEZONE is not a time zone such as America/Chicago, so the server's own is used."] };
+  }
+}
+
 /** The Monday of the week it is at home, which late on a Sunday is not the week it is in UTC. */
 export function currentWeek(now = new Date()): string {
-  const timeZone = process.env.MEALS_TIMEZONE?.trim() || undefined;
+  const { timeZone } = readZone();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   return mondayOf(new Date(`${today}T00:00:00Z`));
 }

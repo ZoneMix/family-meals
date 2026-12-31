@@ -52,6 +52,25 @@ test("extra bots come from MEALS_BOT_TOKENS and cannot take over a named one", a
   expect((await call(botPantry.GET, { bot: "impostor" })).status).toBe(401);
 });
 
+test.each([
+  ["MEALS_TOKEN_ALEX", "a person"],
+  ["MEALS_TOKEN_ROBIN", "a child"],
+  ["MEALS_TOKEN_GUEST", "a phone nobody picked a name on"],
+  ["MEALS_TOKEN_IMPORT", "the Mealie import"],
+])("the token in %s never works, because its changes would look like those of %s", async (variable) => {
+  vi.stubEnv(variable, bearer("someone"));
+  expect((await call(botPantry.GET, { bot: "someone" })).status).toBe(401);
+  vi.stubEnv(variable, "");
+  vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ [variable.slice("MEALS_TOKEN_".length)]: bearer("someone") }));
+  expect((await call(botPantry.GET, { bot: "someone" })).status).toBe(401);
+});
+
+test("a token that is too short does not turn off a good one for the same bot", async () => {
+  vi.stubEnv("MEALS_TOKEN_SHOP_BOT", "short");
+  vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ "shop-bot": bearer("shop-bot") }));
+  expect((await call(botPantry.GET, { bot: "shop-bot" })).status).toBe(200);
+});
+
 test("a token shorter than 32 characters never works", async () => {
   vi.stubEnv("MEALS_TOKEN_SAM_BOT", "short");
   expect((await call(botPantry.GET, { headers: { authorization: "Bearer short" } })).status).toBe(401);

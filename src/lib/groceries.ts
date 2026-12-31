@@ -7,7 +7,7 @@ import { guessSection, SECTIONS } from "./food/sections";
 import { canonicalUnit, weigh } from "./food/units";
 import { household } from "./household";
 import type { Writing } from "./http";
-import { findPantry, listPantry, savePantry, setAmount } from "./pantry";
+import { listPantry, savePantry } from "./pantry";
 import { loadPlan, lockPlan } from "./plan";
 import type { GroceryItem, GroceryList, Ingredient, PantryItem, Plan, Recipe, SentToCart } from "./types";
 import { readWeek } from "./week";
@@ -95,11 +95,9 @@ export async function addBought(call: Writing): Promise<{ item: PantryItem; befo
   const store = fields.optionalText("store", 60);
   const category = fields.text("section", { max: 60, fallback: guessSection(name) }) || "Pantry";
   fields.done();
-  const before = await findPantry(call.q, name);
-  const amount = addTo(before, { quantity, unit, grams });
-  const item = before
-    ? await setAmount(call.q, call.actor, before.id, amount)
-    : await savePantry(call.q, call.actor, { name, ...amount, category, is_staple: false });
+  const { item, before } = await savePantry(call.q, call.actor, name, (shelf) => ({
+    ...(shelf ?? { name, category, is_staple: false }), ...addTo(shelf, { quantity, unit, grams }),
+  }));
   await audit(call, {
     action: "groceries.bought", type: "pantry_item", id: item.id,
     details: {

@@ -51,17 +51,19 @@ docker run --env-file .env -p 127.0.0.1:3220:3220 -v meals-photos:/data/photos f
 | --- | --- |
 | `DATABASE_URL` | The Postgres to use. Compose sets it, and production does not start without it. |
 | `MEALS_PEOPLE` | Who uses the app, such as `Alex, Sam`. Each phone picks a name, which only labels its changes in the log. |
-| `MEALS_KIDS` | Children, who only have daily targets. |
-| `MEALS_SERVINGS` | Servings to buy and cook for each planned meal. The default is 2. |
+| `MEALS_KIDS` | Children, who only have daily targets. Each name counts once, here and in `MEALS_PEOPLE`. |
+| `MEALS_SERVINGS` | Servings to buy and cook for each planned meal, up to 50. The default is 2. |
 | `MEALS_STORES` | Stores for the grocery list. The default is `Costco, Walmart, Target`. |
 | `MEALS_TIMEZONE` | Decides when a new week starts, such as `America/Chicago`. The default is the server's own. |
-| `MEALS_TOKEN_<NAME>` | A bot's token, 32 characters or more. `MEALS_TOKEN_SHOPPING_BOT` belongs to `shopping-bot`. |
+| `MEALS_TOKEN_<NAME>` | A bot's token, 32 characters or more. `MEALS_TOKEN_SHOPPING_BOT` belongs to `shopping-bot`. A bot cannot have a person's name. |
 | `MEALS_BOT_TOKENS` | More bots, as a JSON object of name to token. |
 | `PLAN_WEBHOOK_URL`, `PLAN_WEBHOOK_SECRET` | Where to post when a week is ready, and the key that signs it. |
 | `OPEN_FOOD_FACTS_URL` | Where barcodes are looked up, if not at https://world.openfoodfacts.org. |
 | `PHOTOS_DIR` | Where photos are kept. The default is `/data/photos`. |
 | `MEALS_PORT` | The port Compose opens on the host. The default is 3220. |
 | `PORT` | The port the app listens on. Compose sets it. The default is 3220. |
+
+When it starts, the app logs each setting it cannot use, on a line that begins with `settings:`.
 
 Renaming someone in `MEALS_PEOPLE` makes a new person, whose targets start empty. Every change is written to `audit_log` with who made it.
 

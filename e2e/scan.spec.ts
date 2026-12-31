@@ -65,6 +65,25 @@ test("a pack of something kept by the can is 1 more can", async ({ page, app }) 
   await expect.poll(async () => (await app.shelf("Tuna"))?.quantity).toBe(3);
 });
 
+test("a reply that only says the pack was added already still closes the sheet", async ({ page, app }) => {
+  app.foods.set("4000177003053", { ...spread, product_name: "Sesame Paste" });
+  await open(page, app, "/?view=pantry");
+  // The phone's network layer can send 1 request twice, and the page then reads the second reply.
+  await page.route("**/api/pantry", async (route) => {
+    if (route.request().method() === "POST") await route.fetch();
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Scan barcode" }).click();
+  await page.getByLabel("Or type the number under the bars").fill("4000177003053");
+  await page.getByRole("button", { name: "Look up number" }).click();
+  const sheet = page.getByRole("dialog", { name: "Scan barcode" });
+  await sheet.getByRole("button", { name: "Add to pantry" }).click();
+  await sheet.getByRole("button", { name: "Add to pantry" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("Sesame Paste is in the pantry.")).toBeVisible();
+  expect((await app.shelf("Sesame Paste"))?.quantity).toBe(400);
+});
+
 /** The camera's own light goes out only when its track has ended. */
 const cameraIs = (page: Page) => page.evaluate(() => (window as unknown as { track?: MediaStreamTrack }).track?.readyState);
 const holdCamera = (page: Page) => page.waitForFunction(() => {

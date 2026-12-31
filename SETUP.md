@@ -35,7 +35,7 @@ cd family-meals
 
 ## 2. Write the settings
 
-Put the person's answers in place of the examples. Accents, spaces and apostrophes are fine. The last line makes a bot called `helper-bot`, which you act as in the later steps.
+Put the person's answers in place of the examples. Accents, spaces and apostrophes are fine, but leave out `#`. The last line makes a bot called `helper-bot`, which you act as in the later steps.
 
 If port 3220 is taken, add a line such as `echo "MEALS_PORT=3221"` and use that number from here on.
 
@@ -70,9 +70,10 @@ docker compose up -d --build --wait
 ```sh
 curl -fsS http://127.0.0.1:3220/healthz
 docker compose exec -T app node scripts/bot.mjs helper-bot GET plan
+docker compose logs app | grep settings: || true
 ```
 
-The first answer has `"ok":true`. The second is this week's plan, with a target for each person. If either fails, `docker compose logs --tail 50 app` says why.
+The first answer has `"ok":true`. The second is this week's plan, with a target for each person. The third prints nothing, or names each setting to correct. If one fails, `docker compose logs --tail 50 app` says why.
 
 ## 5. Open it on a phone
 
@@ -100,7 +101,9 @@ docker compose exec -T app node scripts/bot.mjs helper-bot POST recipes/import '
 
 ## 7. Keep helping
 
-`scripts/bot.mjs` takes a method, an address after `/api/bot/`, and a JSON body, all from [docs/API.md](docs/API.md). For a photo, end the command with `> photo.jpg`. Agents can plan the week, finish a link that had no recipe, and list what a pantry photo shows. An agent on another computer needs the token, which the person copies from `.env` for it.
+`scripts/bot.mjs` takes a method, an address after `/api/bot/`, and a JSON body, all from [docs/API.md](docs/API.md). For a photo, end the command with `> photo.jpg`. After the body you can add an id of 16 or more letters and digits. A change sent again with the same id is made once.
+
+Agents can plan the week, finish a link that had no recipe, and list what a pantry photo shows. An agent on another computer needs the token, which the person copies from `.env` for it.
 
 ```sh
 docker compose exec -T app node scripts/bot.mjs helper-bot GET 'plan?week_start=2027-01-04'

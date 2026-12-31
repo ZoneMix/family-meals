@@ -13,7 +13,7 @@ export async function buy(item: GroceryItem, week: string, store: string): Promi
   const key = ++last;
   bought.set([{ key, week, name: item.name, grams: item.grams, change: null }, ...bought.get()]);
   try {
-    const outcome = await send<{ item?: PantryItem; before?: PantryItem | null }>({
+    const outcome = await send<{ item: PantryItem; before: PantryItem | null }>({
       method: "POST",
       path: "/api/groceries/bought",
       body: { name: item.name, grams: item.grams, section: item.section, store },

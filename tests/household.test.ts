@@ -5,8 +5,9 @@ import * as pantry from "@/app/api/pantry/route";
 import * as plan from "@/app/api/plan/route";
 import { sql } from "@/lib/db";
 import { household } from "@/lib/household";
+import { settingProblems } from "@/lib/settings";
 import type { GroceryList, PantryItem, PlanReply } from "@/lib/types";
-import { addRecipe, call, clean, planMeals, useBots, WEEK } from "./help";
+import { addRecipe, bearer, call, clean, planMeals, useBots, WEEK } from "./help";
 
 beforeEach(async () => {
   useBots();
@@ -54,4 +55,36 @@ test("the grocery list buys the servings the household eats", async () => {
   expect(await beef()).toEqual([5, 1000]);
   vi.stubEnv("MEALS_SERVINGS", "lots");
   expect(await beef()).toEqual([2, 400]);
+});
+
+test("a name counts once, so nobody shares targets with someone else", async () => {
+  vi.stubEnv("MEALS_PEOPLE", "Alex, alex, Sam");
+  vi.stubEnv("MEALS_KIDS", "Sam, Robin");
+  expect((await targets()).map(({ display_name }) => display_name)).toEqual(["Alex", "Sam", "Robin"]);
+});
+
+test.each(["Central", "UTC+5"])("the plan still opens when the time zone is set to %s", async (zone) => {
+  vi.stubEnv("MEALS_TIMEZONE", zone);
+  expect((await call(plan.GET)).status).toBe(200);
+  expect((await call(groceries.GET)).status).toBe(200);
+});
+
+test("the log names every setting the app cannot use, and never a token", () => {
+  expect(settingProblems()).toEqual([]);
+  vi.stubEnv("MEALS_PEOPLE", "Alex, alex");
+  vi.stubEnv("MEALS_KIDS", "Alex");
+  vi.stubEnv("MEALS_TIMEZONE", "Central");
+  vi.stubEnv("MEALS_SERVINGS", "60");
+  vi.stubEnv("MEALS_STORES", `Aldi, ${"x".repeat(61)}`);
+  vi.stubEnv("MEALS_TOKEN_ALEX", bearer("secret-1"));
+  vi.stubEnv("MEALS_TOKEN_SHORT_BOT", "secret-2");
+  vi.stubEnv("MEALS_TOKEN_TWIN_BOT", bearer("alex-bot"));
+  vi.stubEnv("MEALS_BOT_TOKENS", "{secret-3");
+  const problems = settingProblems();
+  const named = problems.map((problem) => problem.split(" ")[0]).sort();
+  expect(named).toEqual([
+    "MEALS_BOT_TOKENS", "MEALS_KIDS", "MEALS_PEOPLE", "MEALS_SERVINGS", "MEALS_STORES", "MEALS_TIMEZONE", "MEALS_TOKEN_ALEX", "MEALS_TOKEN_SHORT_BOT", "MEALS_TOKEN_TWIN_BOT",
+  ]);
+  expect(problems.join()).not.toMatch(/secret|xxxx/);
+  expect(household()).toMatchObject({ stores: ["Aldi"], servings: 2 });
 });

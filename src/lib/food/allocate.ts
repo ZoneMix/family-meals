@@ -1,5 +1,5 @@
 import { matchKey, matchScore } from "./names.ts";
-import { canonicalUnit, round } from "./units.ts";
+import { canonicalUnit, round, weigh } from "./units.ts";
 
 export type Need = { name: string; grams: number; quantity?: number; unit?: string };
 export type Stock = { id: string; name: string; quantity: number; unit: string; grams: number | null; is_staple: boolean };
@@ -55,6 +55,13 @@ export function allocate<N extends Need>(needs: N[], pantry: Stock[]): Allocatio
 }
 
 export type Amount = { quantity: number; unit: string; grams: number | null };
+
+/** The weight of a new amount: a known weight per piece carries over while the unit stays the same. */
+export function weightFor(name: string, quantity: number, unit: string, before: Amount | null): number | null {
+  const sameUnit = before !== null && canonicalUnit(before.unit) === canonicalUnit(unit);
+  if (sameUnit && before.grams !== null && before.quantity > 0) return round((before.grams / before.quantity) * quantity);
+  return weigh(quantity, unit, name)?.grams ?? null;
+}
 
 export function takeFrom(stock: Amount, quantity: number): Amount {
   const left = Math.max(0, stock.quantity - quantity);

@@ -3,8 +3,11 @@ import { connected, createStore, say, storage } from "./store";
 
 export type Change = { method: "POST" | "PATCH" | "DELETE"; path: string; body?: Record<string, unknown>; label: string };
 export type Queued = Change & { id: string; user: string; at: string };
-/** "waiting" means it is kept on this phone and goes out once there is a connection. */
-export type Outcome<T> = { state: "saved"; data: T } | { state: "waiting"; id: string };
+/**
+ * "waiting" means it is kept on this phone and goes out once there is a connection. When a request arrived twice,
+ * the reply only says so, which is why any part of the data can be missing.
+ */
+export type Outcome<T> = { state: "saved"; data: Partial<T> } | { state: "waiting"; id: string };
 type Waiter = { resolve: (outcome: Outcome<unknown>) => void; reject: (error: Error) => void };
 
 const KEY = "meals.queue";
@@ -114,7 +117,7 @@ async function sendAll(): Promise<boolean> {
     }
     if (delivery.result === "saved") {
       settled.set([...settled.get().slice(-200), change]);
-      finish(change.id, ({ resolve }) => resolve({ state: "saved", data: delivery.data }));
+      finish(change.id, ({ resolve }) => resolve({ state: "saved", data: delivery.data ?? {} }));
     } else if (!finish(change.id, ({ reject }) => reject(new Error(delivery.message)))) {
       say(`${change.label} was not saved. ${delivery.message}`, true);
     }

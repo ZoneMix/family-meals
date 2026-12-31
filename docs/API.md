@@ -534,7 +534,7 @@ Sets an item by its name. Case, punctuation and plurals do not make a second ite
 | `quantity` | no | 0 to 1000000. Default 1 for a new item, or when `add` is true. |
 | `add` | no | True puts the amount on top of what is there now. Default false. |
 | `unit` | no | Up to 40 characters. Default `count` for a new item. |
-| `grams` | no | 0 to 1000000. Worked out from the amount when left out, if it can be. |
+| `grams` | no | 0 to 1000000. Worked out from the amount when left out, if it can be. On its own with `add`, it is the amount added. |
 | `category` | no | Up to 60 characters. Guessed from the name for a new item. |
 | `is_staple` | no | True or false. Default false for a new item. |
 
