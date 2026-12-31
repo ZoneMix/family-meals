@@ -1,5 +1,7 @@
 # Family Meals
 
+To set the app up for someone, follow `SETUP.md`. The rest of this file is for changing the code.
+
 Next.js 16, React 19 and Postgres. `README.md` covers running it, the settings and the bot API.
 
 ## Where things are

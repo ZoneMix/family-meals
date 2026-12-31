@@ -9,6 +9,16 @@ A self-hosted app for a family's recipes, weekly plan, pantry and grocery list. 
 - **Pantry.** Scan a barcode, take a photo for a bot to list, or type an item. A scanned food gets a score out of 100.
 - **Grocery list.** What the plan needs, less what the pantry has.
 
+## Set it up with your agent
+
+Paste this to Claude, Grok or any other agent that can run commands on the computer the app will live on:
+
+```text
+Read https://raw.githubusercontent.com/ZoneMix/family-meals/main/SETUP.md and set up Family Meals for me.
+```
+
+It asks who the app is for, starts it, checks it, and can then keep adding recipes and planning weeks through the bot API. The same page works by hand.
+
 ## Try it
 
 You need Node 22.18 or newer.
@@ -22,14 +32,7 @@ The app opens on http://localhost:3220. Without `DATABASE_URL`, development keep
 
 ## Run it at home
 
-You need Docker with Compose. Copy the settings, then fill in `POSTGRES_PASSWORD` and the names of your household.
-
-```sh
-cp example.env .env
-docker compose up -d --build
-```
-
-The app answers on http://127.0.0.1:3220, on that machine only. **It has no sign-in of its own**, so anyone who can reach it can change everything in it. Put a proxy in front that signs people in and serves https. A phone also needs https before it installs the app or opens the camera.
+[SETUP.md](SETUP.md) has the steps, with Docker and Compose. The app then answers on http://127.0.0.1:3220, on that machine only. **It has no sign-in of its own**, so anyone who can reach it can change everything in it. Put a proxy in front that signs people in and serves https. A phone also needs https before it installs the app or opens the camera.
 
 The proxy has to let `/api/bot/` and `/healthz` through, because bots send their own tokens. It also has to allow requests of a little over 15 MB, for pantry photos.
 

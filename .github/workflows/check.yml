@@ -30,11 +30,20 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Start the app the way the README says
+      - name: Take the commands out of SETUP.md
         run: |
-          cp example.env .env
-          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
-          docker compose up -d --build --wait
-          curl --fail --silent --show-error http://127.0.0.1:3220/healthz
+          awk '/^## /{on = /^## ([234]\.|Back up)/} /^```/{code = on && $0 == "```sh"; next} code' SETUP.md > "$RUNNER_TEMP/setup.sh"
+          cat "$RUNNER_TEMP/setup.sh"
+          test "$(grep -c -e 'compose up' -e healthz -e api/bot/plan -e pg_dump "$RUNNER_TEMP/setup.sh")" -eq 4
+      - name: Set the app up with them
+        run: |
+          bash -euo pipefail "$RUNNER_TEMP/setup.sh"
+          test "$(stat -c %a .env)" = 600
+          grep -q 'CREATE TABLE public.recipes' meals-backup.sql
+      - name: A second setup leaves the settings alone
+        run: |
+          before=$(sha256sum .env)
+          if bash -euo pipefail "$RUNNER_TEMP/setup.sh"; then exit 1; fi
+          test "$before" = "$(sha256sum .env)"
       - if: failure()
         run: docker compose logs
