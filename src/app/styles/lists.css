@@ -1,0 +1,165 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.row-text {
+  display: grid;
+  min-width: 0;
+}
+.row-name {
+  font-weight: 550;
+}
+.row .soft {
+  font-size: 0.875rem;
+}
+.buy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 16px;
+}
+.buy .row-name::first-letter {
+  text-transform: uppercase;
+}
+.buy-amount {
+  text-align: right;
+}
+.for {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tally {
+  gap: 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.places {
+  display: grid;
+}
+.places .button {
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 0;
+  color: var(--ink);
+  text-align: left;
+}
+.places .button > :first-child {
+  flex: none;
+}
+.places .soft {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 400;
+}
+.stepper {
+  flex: none;
+  display: flex;
+}
+.row.editing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.item-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.sent {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.sent .tag {
+  font-size: 1rem;
+}
+.aisles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.pendings {
+  display: grid;
+  gap: 24px;
+}
+.pending {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.pending .soft {
+  font-size: 0.875rem;
+}
+.pending .button.quiet:first-child {
+  padding-left: 0;
+}
+
+.waiting-photos,
+.stored-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+.waiting-photo {
+  display: flex;
+  gap: 16px;
+}
+.waiting-photo .row-text {
+  align-content: start;
+  justify-items: start;
+}
+.waiting-photo .button {
+  padding-left: 0;
+}
+.stored-photos {
+  grid-template-columns: repeat(auto-fill, 96px);
+}
+
+.import h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.import .button:not(.primary) {
+  background: var(--bg);
+}
+.import-lines {
+  display: grid;
+  gap: 24px;
+}
+.import-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.import-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.import-fields > :first-child {
+  grid-column: 1 / -1;
+}

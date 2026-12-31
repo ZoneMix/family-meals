@@ -1,0 +1,74 @@
+.finder {
+  position: relative;
+  display: grid;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.finder video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Readable over any picture the camera shows. */
+.finder p {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  margin: 8px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.sheet-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.product-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.product-top .photo img {
+  object-fit: contain;
+  background: #fff;
+}
+.product-name {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 650;
+  color: var(--ink);
+}
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.score-number {
+  font-size: 2.5rem;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.score .tag {
+  align-self: center;
+  margin-left: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.product-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 8px;
+}
+.product-facts dt {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.product-facts dd {
+  font-weight: 600;
+}

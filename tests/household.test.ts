@@ -1,0 +1,57 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as botPlan from "@/app/api/bot/plan/route";
+import * as groceries from "@/app/api/groceries/route";
+import * as pantry from "@/app/api/pantry/route";
+import * as plan from "@/app/api/plan/route";
+import { sql } from "@/lib/db";
+import { household } from "@/lib/household";
+import type { GroceryList, PantryItem, PlanReply } from "@/lib/types";
+import { addRecipe, call, clean, planMeals, useBots, WEEK } from "./help";
+
+beforeEach(async () => {
+  useBots();
+  await clean();
+  await sql("truncate household_targets");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const signedBy = async (person: string) => (await call<{ item: PantryItem }>(pantry.POST, { person, body: { name: "Rice" } })).data.item.updated_by;
+const targets = async () => (await call<PlanReply>(plan.GET, { query: `?week_start=${WEEK}` })).data.targets;
+
+test("the people named in the settings sign their changes, and a child or a stranger does not", async () => {
+  vi.stubEnv("MEALS_PEOPLE", " Mary Ann ,José,, 李 ");
+  vi.stubEnv("MEALS_KIDS", "Robin");
+  const { people } = household();
+  expect(people.map(({ name }) => name)).toEqual(["Mary Ann", "José", "李"]);
+  // A browser refuses to send a header with a letter outside Latin-1, so a key never holds one.
+  for (const { key } of people) expect(key).toMatch(/^[\x21-\x7e]+$/);
+  expect(await Promise.all(people.map(({ key }) => signedBy(key)))).toEqual(people.map(({ key }) => key));
+  expect([await signedBy("robin"), await signedBy("alex")]).toEqual(["pwa", "pwa"]);
+});
+
+test("someone new to the household has no targets until they are set, and keeps the rest when 1 changes", async () => {
+  vi.stubEnv("MEALS_PEOPLE", "Noor");
+  vi.stubEnv("MEALS_KIDS", "");
+  expect(await targets()).toMatchObject([{ person_key: "noor", display_name: "Noor", needs_info: true, updated_at: null }]);
+  const set = (values: object) => call(plan.PATCH, { method: "PATCH", person: "noor", body: { week_start: WEEK, targets: { noor: values } } });
+  expect((await set({ kcal: 2100, rule: "No nuts" })).status).toBe(200);
+  await set({ kcal: 1900 });
+  expect(await targets()).toMatchObject([{ kcal: "1900", rule: "No nuts", needs_info: false, updated_by: "noor" }]);
+  const refused = await call<{ problems: { field: string }[] }>(botPlan.PATCH, { bot: "sam-bot", method: "PATCH", body: { targets: { alex: { kcal: 1 } } } });
+  expect(refused.status).toBe(422);
+  expect(refused.data.problems[0]?.field).toBe("targets.alex");
+});
+
+test("the grocery list buys the servings the household eats", async () => {
+  const tacos = await addRecipe({ servings: 4 });
+  await planMeals({ monDinner: tacos.id });
+  const beef = async () => {
+    const { data } = await call<GroceryList>(groceries.GET, { query: `?week_start=${WEEK}` });
+    return [data.servings_per_meal, data.sections[0]?.items[0]?.grams];
+  };
+  expect(await beef()).toEqual([2, 400]);
+  vi.stubEnv("MEALS_SERVINGS", "5");
+  expect(await beef()).toEqual([5, 1000]);
+  vi.stubEnv("MEALS_SERVINGS", "lots");
+  expect(await beef()).toEqual([2, 400]);
+});

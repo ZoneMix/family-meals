@@ -1,0 +1,1 @@
+alter table household_targets drop constraint if exists household_targets_person_key_check;

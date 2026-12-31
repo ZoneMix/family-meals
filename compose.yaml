@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://meals:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/meals
+      PORT: 3220
+      PHOTOS_DIR: /data/photos
+    ports:
+      # The app has no sign-in, so only a proxy on this machine can reach it.
+      - 127.0.0.1:3220:3220
+    volumes:
+      - photos:/data/photos
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meals
+      POSTGRES_DB: meals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U meals]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database:
+  photos:

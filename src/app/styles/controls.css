@@ -1,0 +1,230 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 550;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.button:hover:not(:disabled) {
+  background: var(--press);
+}
+.button:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+.button.primary {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--blue);
+  text-decoration: underline;
+}
+.button.primary:disabled {
+  background: var(--panel);
+  color: var(--soft);
+}
+.button.quiet {
+  padding: 8px;
+  background: none;
+  color: var(--blue);
+}
+.button.quiet:disabled {
+  color: var(--soft);
+}
+.button.icon {
+  width: 44px;
+  padding: 0;
+  background: none;
+}
+.button.file {
+  position: relative;
+}
+.button.file:has(:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.button.file:has(:disabled) {
+  color: var(--soft);
+  cursor: default;
+}
+a.button {
+  text-decoration: none;
+}
+.button[aria-pressed="true"] {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  color: var(--blue);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label,
+legend {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--bg);
+  text-overflow: ellipsis;
+}
+textarea.control {
+  resize: vertical;
+  scrollbar-width: thin;
+}
+
+.segments {
+  display: flex;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.segment:has(:checked) {
+  background: var(--bg);
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.segment:has(:focus-visible) {
+  outline: 2px solid var(--blue);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.check-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.tag.good {
+  color: var(--blue);
+}
+.tag.attention {
+  color: var(--orange);
+}
+.problem {
+  display: flex;
+  gap: 8px;
+  color: var(--orange);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 0.875rem;
+}
+
+dialog {
+  width: min(560px, 100%);
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+dialog::backdrop {
+  background: var(--veil);
+}
+@media (min-width: 760px) {
+  dialog {
+    margin: auto;
+    border-radius: 16px;
+  }
+}
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recipe-form,
+.link-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.link-form {
+  justify-items: start;
+  max-width: 560px;
+}
+.link-form > .field {
+  width: 100%;
+}
+.group {
+  display: grid;
+  gap: 8px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  align-items: end;
+  gap: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
