@@ -15,6 +15,8 @@ if (setting("MEALIE_BASE_URL") === "") {
   process.exit(1);
 }
 
+if (setting("PHOTOS_DIR") === "") console.error(`import: photos go into ${photosFolder()}. Set PHOTOS_DIR if the app keeps them elsewhere.`);
+
 try {
   const canvasFile = setting("CANVAS_FILE");
   const hasCanvas = canvasFile !== "" && existsSync(canvasFile);

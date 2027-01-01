@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import { matchKey, matchScore } from "@/lib/food/names";
 import { parseIngredient } from "@/lib/food/parse";
+import { guessSection } from "@/lib/food/sections";
+import { weigh } from "@/lib/food/units";
 
 test.each([
   ["1 lb ground beef", "ground beef", 454, "Meat & Seafood"],
@@ -27,4 +29,9 @@ test.each([
   ["red onion", "onion", true],
 ])("having %s for a recipe that wants %s: %s", (have, want, works) => {
   expect(matchScore(matchKey(have), matchKey(want)) > 0).toBe(works);
+});
+
+test("coleslaw is cabbage, and coleslaw dressing is not", () => {
+  expect([guessSection("coleslaw mix"), guessSection("coleslaw dressing")]).toEqual(["Produce", "Pantry"]);
+  expect(weigh(1, "cup", "coleslaw dressing")?.grams).toBeGreaterThan(200);
 });

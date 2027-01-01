@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changePlan, cook, placeMeal } from "@/client/actions";
 import { follow, hrefFor } from "@/client/address";
 import { retry, useApi, useTask } from "@/client/api";
-import { daysInto, formatNumber } from "@/client/format";
-import { COOK_DAYS, DAYS, slotLabel, type PlannedMeal, type PlanReply, type RecipeCard } from "@/lib/types";
+import { daysInto, formatNumber, weekOn } from "@/client/format";
+import { COOK_DAYS, DAYS, slotLabel, type PlannedMeal, type PlanReply, type RecipeCard, type SlotKey } from "@/lib/types";
 import { AsyncView } from "@/primitives/AsyncView";
 import { Button, Select } from "@/primitives/controls";
 import { Calendar, Draft, Plus, Pot, Ready } from "./icons";
@@ -14,13 +14,26 @@ import { planPath } from "./use-recipe";
 
 type SlotProps = { meal: PlannedMeal; hasPhoto: boolean; week: string; onPick: (meal: PlannedMeal) => void };
 
+const pickId = (slot: SlotKey) => `pick-${slot}`;
+
+/** Choosing a meal replaces the button that opened the picker, so the keyboard goes to the one now in its place. */
+function usePicking() {
+  const [picking, setPicking] = useState<PlannedMeal | null>(null);
+  const last = useRef<SlotKey | null>(null);
+  useEffect(() => {
+    if (picking) last.current = picking.slot;
+    else if (last.current && document.activeElement === document.body) document.getElementById(pickId(last.current))?.focus();
+  }, [picking]);
+  return [picking, setPicking] as const;
+}
+
 function Slot({ meal, hasPhoto, week, onPick }: SlotProps) {
   const { busy, problem, run } = useTask();
   const { recipe_id: id, title } = meal;
   const place = slotLabel(meal.slot);
   if (id === null) {
     return (
-      <Button label={`Choose ${place}`} onClick={() => onPick(meal)}>
+      <Button id={pickId(meal.slot)} label={`Choose ${place}`} onClick={() => onPick(meal)}>
         <Plus size={18} />
         Choose {meal.meal.toLowerCase()}
       </Button>
@@ -41,7 +54,7 @@ function Slot({ meal, hasPhoto, week, onPick }: SlotProps) {
         </div>
       </a>
       <div className="slot-actions">
-        <Button look="quiet" label={`Change ${place}`} onClick={() => onPick(meal)}>Change</Button>
+        <Button id={pickId(meal.slot)} look="quiet" label={`Change ${place}`} onClick={() => onPick(meal)}>Change</Button>
         {meal.cooked ? (
           <Tag icon={<Ready size={18} />} tone="good">Cooked</Tag>
         ) : (
@@ -105,7 +118,7 @@ function CookDays({ reply: { plan, week_start: week } }: { reply: PlanReply }) {
 }
 
 function Week({ reply }: { reply: PlanReply }) {
-  const [picking, setPicking] = useState<PlannedMeal | null>(null);
+  const [picking, setPicking] = usePicking();
   const recipes = useApi<{ recipes: RecipeCard[] }>("/api/recipes");
   const cards = recipes.status === "success" ? recipes.data.recipes : [];
   const photos = new Set(cards.filter(({ has_photo }) => has_photo).map(({ id }) => id));
@@ -113,7 +126,6 @@ function Week({ reply }: { reply: PlanReply }) {
   const today = daysInto(week);
   return (
     <>
-      <WeekSwitch week={week} />
       <Status reply={reply} />
       <div className="days">
         {DAYS.map(({ key, label }, index) => {
@@ -151,10 +163,13 @@ function Week({ reply }: { reply: PlanReply }) {
 
 export function PlanScreen({ week }: { week: string | null }) {
   const path = planPath(week);
+  const plan = useApi<PlanReply>(path);
+  const shown = weekOn(week, plan.status === "success" ? plan.data : null);
   return (
     <section className="screen">
+      {shown && <WeekSwitch week={shown} />}
       <AsyncView
-        result={useApi<PlanReply>(path)}
+        result={plan}
         skeleton={<Blocks count={5} tall />}
         empty={null}
         error={(error) => <Failure error={error} onRetry={() => retry(path)} />}

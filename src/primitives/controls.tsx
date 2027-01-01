@@ -8,11 +8,12 @@ type ButtonProps = {
   label?: string;
   type?: "button" | "submit";
   disabled?: boolean;
+  id?: string;
 };
 
-export function Button({ children, onClick, look = "plain", label, type = "button", disabled }: ButtonProps) {
+export function Button({ children, onClick, look = "plain", label, type = "button", disabled, id }: ButtonProps) {
   return (
-    <button type={type} className={`button ${look}`} onClick={onClick} disabled={disabled} aria-label={label} title={label}>
+    <button id={id} type={type} className={`button ${look}`} onClick={onClick} disabled={disabled} aria-label={label} title={label}>
       {children}
     </button>
   );

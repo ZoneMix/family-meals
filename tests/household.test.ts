@@ -77,6 +77,12 @@ test("the log names a bot that is left out because its token is a number or its 
   ]);
 });
 
+test("the log names a bot left without a token, but not a variable left empty", () => {
+  vi.stubEnv("MEALS_TOKEN_SHOP_BOT", "");
+  vi.stubEnv("MEALS_BOT_TOKENS", JSON.stringify({ "list-bot": " " }));
+  expect(settingProblems()).toEqual([expect.stringContaining("MEALS_BOT_TOKENS entry 1")]);
+});
+
 test("the log names every setting the app cannot use, and never a token", () => {
   expect(settingProblems()).toEqual([]);
   vi.stubEnv("MEALS_PEOPLE", "Alex, alex");

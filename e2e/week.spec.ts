@@ -66,12 +66,14 @@ test("the book finds what the pantry can make, and a recipe reads in grams, US u
 test("a recipe with doubtful macros and a junk title says so in the book and on its page", async ({ page, app }) => {
   await app.bot("POST", "recipes", { title: "15 Zesty Sushi Bowl Recipes to Make Tonight", meal_type: "lunch", ingredients: ["1 cup rice"], steps: ["Mix."], macros: { kcal: 40, protein: 1, carbs: 8, fat: 0.5 } });
   await app.bot("POST", "recipes", { title: "Zesty Salmon", ingredients: ["1 lb salmon"], steps: ["Bake."], macros: { kcal: 592, protein: 45, carbs: 50, fat: 23 } });
+  await app.bot("POST", "recipes", { title: "Zesty Broth", ingredients: ["1 cup broth"], steps: ["Warm it."] });
   await open(page, app);
   await page.getByLabel("Search recipes").fill("zesty");
   const junk = page.getByRole("link", { name: /Sushi Bowl/ });
   await expect(junk).toContainText("Macros unverified");
   await expect(junk).toContainText("Needs review");
   await expect(page.getByRole("link", { name: /Zesty Salmon/ })).not.toContainText(/unverified|review/);
+  await expect(page.getByRole("link", { name: /Zesty Broth/ })).not.toContainText("unverified");
   await junk.click();
   await expect(page.getByRole("heading", { name: /Sushi Bowl/ })).toBeVisible();
   await expect(page.getByText("Macros unverified")).toBeVisible();
@@ -98,7 +100,8 @@ test("a photo import is corrected, partly accepted and gone from the badge", asy
 });
 
 test("a recipe is added by hand, and a refused one says why without losing what was typed", async ({ page, app }) => {
-  await open(page, app);
+  await open(page, app, "/?week=2027-08-30");
+  await page.getByLabel("Search recipes").fill("stew");
   await page.getByRole("button", { name: "Add recipe" }).click();
   await page.getByRole("button", { name: "Type it in" }).click();
   const form = page.getByRole("dialog");
@@ -112,6 +115,14 @@ test("a recipe is added by hand, and a refused one says why without losing what 
   await form.getByRole("button", { name: "Save recipe" }).click();
   await expect(page.getByRole("heading", { name: "Grandma's Stew" })).toBeVisible();
   await expect(page.getByText("Simmer 2 hours.")).toBeVisible();
+  await page.getByRole("button", { name: "Plan this meal" }).click();
+  await expect(form.getByRole("heading", { name: "Week of August 30" })).toBeVisible();
+  await form.getByRole("button", { name: "Next week" }).click();
+  await form.getByRole("button", { name: "Previous week" }).click();
+  await form.getByRole("button", { name: /Friday dinner/ }).click();
+  await expect(page.getByText("Grandma's Stew is planned for Friday dinner.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("Search recipes")).toHaveValue("stew");
 });
 
 test("targets ask for info until someone sets them", async ({ page, app }) => {

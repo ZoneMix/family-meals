@@ -11,8 +11,16 @@ const digest = (value: string) => createHash("sha256").update(value).digest();
 const OWN_NAMES = ["guest", "pwa", "import", "mealie-import"];
 type Bot = { actor: string; token: string; from: string };
 
-/** The key a person of that name would have. */
-const keyFor = (actor: string) => keyOf(actor.replaceAll("_", "-")).toLowerCase();
+function decoded(name: string): string {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
+/** The key a person of that name would have, also when the name is written as a key already. Half a character has no key. */
+const keyFor = (actor: string) => keyOf(decoded(actor).replace(/\p{Surrogate}/gu, "\ufffd").replaceAll("_", "-")).toLowerCase();
 
 /** MEALS_TOKEN_SHOPPING_BOT holds the token of the bot "shopping-bot". */
 const namedBots = (): Bot[] => Object.keys(process.env).filter((variable) => variable.startsWith(PREFIX)).sort().map((from) => ({
@@ -27,7 +35,10 @@ function extraBots(): { bots: Bot[]; problems: string[] } {
     const entries = Object.entries(value).map(([actor, token], index) => ({ from: `MEALS_BOT_TOKENS entry ${index + 1}`, actor: actor.trim(), token }));
     return {
       bots: entries.flatMap(({ token, ...bot }) => (typeof token === "string" ? [{ ...bot, token: token.trim() }] : [])),
-      problems: entries.filter(({ token }) => typeof token !== "string").map(({ from }) => `${from} is ignored, because its token is not text.`),
+      problems: entries.flatMap(({ from, actor, token }) => {
+        if (typeof token !== "string") return [`${from} is ignored, because its token is not text.`];
+        return actor === "" || token.trim() === "" ? [`${from} is ignored, because it has no ${actor === "" ? "name" : "token"}.`] : [];
+      }),
     };
   } catch {
     return ignored;

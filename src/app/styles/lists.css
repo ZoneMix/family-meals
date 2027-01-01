@@ -33,9 +33,17 @@
   text-align: right;
 }
 .for {
+  display: flex;
+  gap: 0.25em;
+  white-space: nowrap;
+}
+.for > :first-child {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.for > :last-child:not(:first-child) {
+  flex: none;
 }
 .tally {
   gap: 0 16px;
@@ -44,6 +52,7 @@
 }
 .places {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .places .button {
   justify-content: space-between;

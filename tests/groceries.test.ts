@@ -25,6 +25,7 @@ test("the list is what the planned meals need, less what is on the shelf", async
   await addPantry({ name: "Ground beef", quantity: 300, unit: "g" });
   expect(await list()).toMatchObject({
     item_count: 1,
+    meals_planned: 2,
     sections: [{ section: "Meat", items: [{ grams: 500, needed_grams: 800, pantry_grams: 300, recipes: ["Tacos"] }] }],
   });
 });

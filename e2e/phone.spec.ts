@@ -60,14 +60,24 @@ for (const width of [360, 390, 430]) {
     await app.bot("POST", "groceries/sent-to-cart", { store: "Costco".repeat(8) });
     await page.setViewportSize({ width, height: 800 });
     const addresses = ["/", "/?make=cannot", "/?view=link", "/?view=imports", `/?recipe=${imported.recipe.id}`, "/?view=plan", "/?view=pantry", "/?view=groceries", `/?recipe=${recipe.id}`, `/?recipe=${recipe.id}&for=kids&macros=shown&units=us`];
-    for (const address of addresses) {
-      await open(page, app, address);
+    const fits = async (where: string) => {
       const outside = await page.evaluate(() =>
         [...document.querySelectorAll("body *")]
           .filter((node) => !node.closest(".sr") && node.getBoundingClientRect().right > window.innerWidth + 0.5)
           .map((node) => `${node.tagName}.${node.getAttribute("class")}`),
       );
-      expect(outside, address).toEqual([]);
+      expect(outside, where).toEqual([]);
+    };
+    for (const address of addresses) {
+      await open(page, app, address);
+      await fits(address);
+    }
+    const sheets = [[`/?recipe=${recipe.id}`, "Plan this meal"], ["/?view=plan", "Change Monday dinner"], ["/?view=link", "Type it in"], ["/?view=pantry", "Type an item"]] as const;
+    for (const [address, button] of sheets) {
+      await open(page, app, address);
+      await page.getByRole("button", { name: button, exact: true }).click();
+      await expect(page.locator("dialog[open] .sheet :is(li, input)").first()).toBeVisible();
+      await fits(`${button} on ${address}`);
     }
     await open(page, app, "/?view=groceries");
     const { height = 0 } = (await page.getByRole("button", { name: "Copy plain list" }).boundingBox()) ?? {};

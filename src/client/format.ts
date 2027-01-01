@@ -27,6 +27,12 @@ export const hasMacros = ({ kcal, protein }: Macros) => kcal > 0 || protein > 0;
 
 const day = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 export const formatWeek = (week: string) => `Week of ${day.format(new Date(`${week}T00:00:00Z`))}`;
+/** The week a screen is on, known before its data is when the address names a Monday. */
+export function weekOn(asked: string | null, loaded: { week_start: string } | null): string | null {
+  if (loaded) return loaded.week_start;
+  const date = new Date(`${asked}T00:00:00Z`);
+  return date.getUTCDay() === 1 && date.toISOString().startsWith(`${asked}T`) ? asked : null;
+}
 export function moveWeek(week: string, weeks: number): string {
   return new Date(Date.parse(`${week}T00:00:00Z`) + weeks * 7 * 86_400_000).toISOString().slice(0, 10);
 }

@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { follow, go, hrefFor } from "@/client/address";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { follow, hrefFor, swap } from "@/client/address";
 import { retry, useApi, useTask } from "@/client/api";
 import { formatTime } from "@/client/format";
 import { useActorName } from "@/client/person";
@@ -33,6 +33,11 @@ function BackToBook() {
 export function LinkScreen() {
   const [url, setUrl] = useState("");
   const [typing, setTyping] = useState(false);
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => void (isOpen.current = false);
+  }, []);
   const { busy, problem, run } = useTask();
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -40,8 +45,9 @@ export function LinkScreen() {
       const outcome = await send<Imported>({ method: "POST", path: IMPORTS, body: { url: url.trim() }, label: "The recipe link" });
       setUrl("");
       if (outcome.state === "waiting") say("The link is kept on this phone and goes out once you are back online.");
-      else if (outcome.data.recipe) go({ recipe: outcome.data.recipe.id });
-      else go({ view: "imports" });
+      else if (!isOpen.current) say("The link is read. It is with the imported recipes in the book.");
+      else if (outcome.data.recipe) swap({ recipe: outcome.data.recipe.id });
+      else swap({ view: "imports" });
     });
   };
   return (

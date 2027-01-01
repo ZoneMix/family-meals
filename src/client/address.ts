@@ -37,6 +37,13 @@ export function go(next: Partial<Address>): void {
   window.scrollTo(0, 0);
 }
 
+/** Like `go`, for a step that is over. Back then leads to the screen before it. */
+export function swap(next: Partial<Address>): void {
+  window.history.replaceState(window.history.state, "", hrefFor({ week: read(window.location.search).week, ...next }));
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo(0, 0);
+}
+
 /** Opens a link inside the app, and leaves "open in a new tab" to the browser. */
 export function follow(event: MouseEvent, next: Partial<Address>): void {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { go } from "@/client/address";
+import { swap } from "@/client/address";
 import { send } from "@/client/queue";
 import { say } from "@/client/store";
 import type { Recipe } from "@/lib/types";
@@ -15,7 +15,7 @@ export function AddRecipe({ open, onClose }: { open: boolean; onClose: () => voi
     setSaved(saved + 1);
     onClose();
     if (outcome.state === "waiting") say("The recipe is kept on this phone and goes into the book once you are back online.");
-    else if (outcome.data.recipe) go({ recipe: outcome.data.recipe.id });
+    else if (outcome.data.recipe) swap({ recipe: outcome.data.recipe.id });
     else say("The recipe is in the book.");
   };
   return (

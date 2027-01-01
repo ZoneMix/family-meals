@@ -190,6 +190,8 @@ export type GroceryList = {
   servings_per_meal: number;
   sections: { section: string; items: GroceryItem[] }[];
   item_count: number;
+  /** Cooked ones included, so an empty list can tell a finished week from an unplanned one. */
+  meals_planned: number;
   sent_to_cart: SentToCart | null;
 };
 

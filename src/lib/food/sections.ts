@@ -17,7 +17,7 @@ const RULES: [RegExp, Section][] = [
   [/\begg noodle|\bpasta|\bnoodle|\bmacaroni|\brice\b|\borzo|\blasagna|\bcracker|\boats?\b|\bbreadcrumb|\bpanko/, "Pantry"],
   [/\bchicken|\bbeef|\bpork|\bturkey|\bsausage|\bbacon|\bham\b|\blamb|\bbison|\bsteak|\broast\b|\bribs\b|\bmeatball|\bshrimp|\bsalmon|\bcod\b|\btuna|\bfish/, "Meat & Seafood"],
   [/\bmilk|\bcheese|\bcream|\bbutter|\byogurt|\beggs?\b|\bmozzarella|\bcheddar|\bparmesan|\bfeta|\bricotta|\bhalf.and.half|\bhalf n half/, "Dairy & Eggs"],
-  [/\bonion|\bgarlic|\bpotato|\bcarrot|\bcelery|\bpepper|\btomato|\bspinach|\bkale|\bcabbage|\bcoleslaw|\blettuce|\barugula|\bbroccoli|\bzucchini|\bsquash|\basparagus|\bmushroom|\bcucumber|\bcorn\b|\bavocado|\blemon|\blime|\bapple|\bbanana|\bberr|\w+berr|\bpineapple|\bcilantro|\bparsley|\bbasil|\brosemary|\bthyme|\bdill|\bchive|\bginger|\bscallion|\bshallot|\bjalape|\bpoblano|\bbok choy|\bsprout|\bpumpkin|\bpeas\b|\bgreen bean|\bfig/, "Produce"],
+  [/\bonion|\bgarlic|\bpotato|\bcarrot|\bcelery|\bpepper|\btomato|\bspinach|\bkale|\bcabbage|\bcoleslaw(?! dressing)|\blettuce|\barugula|\bbroccoli|\bzucchini|\bsquash|\basparagus|\bmushroom|\bcucumber|\bcorn\b|\bavocado|\blemon|\blime|\bapple|\bbanana|\bberr|\w+berr|\bpineapple|\bcilantro|\bparsley|\bbasil|\brosemary|\bthyme|\bdill|\bchive|\bginger|\bscallion|\bshallot|\bjalape|\bpoblano|\bbok choy|\bsprout|\bpumpkin|\bpeas\b|\bgreen bean|\bfig/, "Produce"],
 ];
 
 export function guessSection(name: string): Section {

@@ -449,12 +449,14 @@ Answers 200, or 422 `bad_week`.
     }
   ],
   "item_count": 1,
+  "meals_planned": 1,
   "sent_to_cart": null
 }
 ```
 
 - `grams` is what to buy, which is `needed_grams` less `pantry_grams`. Each is rounded to a whole gram.
 - `on_hand` lists pantry amounts that cannot be compared by weight, such as `2 jar`.
+- `meals_planned` counts the meals in that week's plan, cooked ones included.
 - `sent_to_cart` is the same value as in the plan.
 
 ### `POST /api/bot/groceries/sent-to-cart`

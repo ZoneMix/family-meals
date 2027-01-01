@@ -75,7 +75,8 @@ export function groceriesFor(plan: Plan, recipes: Map<string, Recipe>, pantry: P
     }))
     .filter((group) => group.items.length > 0);
   return {
-    week_start: plan.week_start, servings_per_meal: household().servings, sections, item_count: items.length, sent_to_cart: plan.sent_to_cart,
+    week_start: plan.week_start, servings_per_meal: household().servings, sections, item_count: items.length,
+    meals_planned: plan.meals.filter(({ recipe_id }) => recipe_id !== null).length, sent_to_cart: plan.sent_to_cart,
   };
 }
 

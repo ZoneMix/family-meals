@@ -21,7 +21,8 @@ test("a recipe link is read, corrected and only then in the book", async ({ page
   await expect(page.getByText("65 min")).toBeVisible();
   await expect(page.locator(".photo.large img")).toBeVisible();
   await expect(page.getByRole("button", { name: "Plan this meal" })).toHaveCount(0);
-  await screen(page, "Book");
+  await expect(page.getByRole("button", { name: "Cooked this meal" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByRole("link", { name: "Imported recipes: 1 to review, 0 waiting for a bot" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Lemon Orzo/ })).toHaveCount(0);
   await page.getByRole("link", { name: /^Imported recipes/ }).click();
