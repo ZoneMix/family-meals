@@ -46,9 +46,32 @@
   flex: none;
 }
 .tally {
-  gap: 0 16px;
+  display: grid;
+  gap: 8px;
+}
+.tally .facts {
   font-size: 1rem;
   font-weight: 600;
+}
+progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--press);
+}
+progress::-webkit-progress-bar {
+  background: var(--press);
+}
+progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--blue);
+}
+progress::-moz-progress-bar {
+  border-radius: 4px;
+  background: var(--blue);
 }
 .places {
   display: grid;

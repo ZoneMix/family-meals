@@ -3,16 +3,18 @@ import { changePlan, cook, placeMeal } from "@/client/actions";
 import { follow, hrefFor } from "@/client/address";
 import { retry, useApi, useTask } from "@/client/api";
 import { daysInto, formatNumber, weekOn } from "@/client/format";
+import type { Shelf } from "@/lib/food/can-make";
 import { COOK_DAYS, DAYS, slotLabel, type PlannedMeal, type PlanReply, type RecipeCard, type SlotKey } from "@/lib/types";
-import { AsyncView } from "@/primitives/AsyncView";
+import { AsyncView, type AsyncResult } from "@/primitives/AsyncView";
 import { Button, Select } from "@/primitives/controls";
+import { makeOf, MakeTag, PantryNote, stockOf, useShelf, type Make } from "./can-make";
 import { Calendar, Draft, Plus, Pot, Ready } from "./icons";
 import { Blocks, Failure, Problem, RecipePhoto, Tag, WeekSwitch } from "./pieces";
 import { RecipePicker } from "./recipe-picker";
 import { Targets } from "./targets";
 import { planPath } from "./use-recipe";
 
-type SlotProps = { meal: PlannedMeal; hasPhoto: boolean; week: string; onPick: (meal: PlannedMeal) => void };
+type SlotProps = { meal: PlannedMeal; hasPhoto: boolean; make: Make; week: string; onPick: (meal: PlannedMeal) => void };
 
 const pickId = (slot: SlotKey) => `pick-${slot}`;
 
@@ -27,7 +29,7 @@ function usePicking() {
   return [picking, setPicking] as const;
 }
 
-function Slot({ meal, hasPhoto, week, onPick }: SlotProps) {
+function Slot({ meal, hasPhoto, make, week, onPick }: SlotProps) {
   const { busy, problem, run } = useTask();
   const { recipe_id: id, title } = meal;
   const place = slotLabel(meal.slot);
@@ -48,9 +50,10 @@ function Slot({ meal, hasPhoto, week, onPick }: SlotProps) {
         onClick={(event) => follow(event, { recipe: id, week })}
       >
         <RecipePhoto id={id} has={hasPhoto} />
-        <div>
+        <div className="card-text">
           <h3>{meal.meal}</h3>
           <span className="slot-title" data-user-content="">{name}</span>
+          {!meal.cooked && <MakeTag make={make} />}
         </div>
       </a>
       <div className="slot-actions">
@@ -89,7 +92,7 @@ function Status({ reply: { plan, week_start: week } }: { reply: PlanReply }) {
   const planned = plan.meals.filter(({ recipe_id }) => recipe_id !== null).length;
   return (
     <>
-      <div className={ready ? "status ready" : "status draft"}>
+      <div className="status">
         <div>
           <Tag icon={ready ? <Ready /> : <Draft />} tone={ready ? "good" : "attention"}>{ready ? "Week is ready" : "Week is a draft"}</Tag>
           <p className="facts">{planned} of {plan.meals.length} meals planned</p>
@@ -117,21 +120,25 @@ function CookDays({ reply: { plan, week_start: week } }: { reply: PlanReply }) {
   );
 }
 
-function Week({ reply }: { reply: PlanReply }) {
+type WeekProps = { reply: PlanReply; recipes: AsyncResult<{ recipes: RecipeCard[] }>; shelf: AsyncResult<Shelf> };
+
+function Week({ reply, recipes, shelf }: WeekProps) {
   const [picking, setPicking] = usePicking();
-  const recipes = useApi<{ recipes: RecipeCard[] }>("/api/recipes");
   const cards = recipes.status === "success" ? recipes.data.recipes : [];
-  const photos = new Set(cards.filter(({ has_photo }) => has_photo).map(({ id }) => id));
+  const cardOf = (meal: PlannedMeal) => cards.find(({ id }) => id === meal.recipe_id);
+  const stock = stockOf(shelf);
+  const isCooking = reply.plan.meals.some(({ recipe_id, cooked }) => recipe_id !== null && !cooked);
   const week = reply.week_start;
   const today = daysInto(week);
   return (
     <>
       <Status reply={reply} />
+      {isCooking && <PantryNote shelf={shelf} />}
       <div className="days">
         {DAYS.map(({ key, label }, index) => {
           const meals = reply.plan.meals.filter(({ day }) => day === label);
           return (
-            <section key={key} className="day" aria-label={label}>
+            <section key={key} className={index === today ? "day today" : "day"} aria-label={label}>
               <div className="day-head">
                 <div className="day-name">
                   <h2>{label}</h2>
@@ -140,7 +147,10 @@ function Week({ reply }: { reply: PlanReply }) {
                 <DayTotal meals={meals} />
               </div>
               <div className="slots">
-                {meals.map((meal) => <Slot key={meal.slot} meal={meal} hasPhoto={photos.has(meal.recipe_id ?? "")} week={week} onPick={setPicking} />)}
+                {meals.map((meal) => {
+                  const card = cardOf(meal);
+                  return <Slot key={meal.slot} meal={meal} hasPhoto={card?.has_photo ?? false} make={card && makeOf(card.ingredient_names, stock)} week={week} onPick={setPicking} />;
+                })}
               </div>
             </section>
           );
@@ -164,17 +174,20 @@ function Week({ reply }: { reply: PlanReply }) {
 export function PlanScreen({ week }: { week: string | null }) {
   const path = planPath(week);
   const plan = useApi<PlanReply>(path);
+  const recipes = useApi<{ recipes: RecipeCard[] }>("/api/recipes");
+  const shelf = useShelf();
   const shown = weekOn(week, plan.status === "success" ? plan.data : null);
   return (
     <section className="screen">
       {shown && <WeekSwitch week={shown} />}
       <AsyncView
-        result={plan}
+        // Shown together with the photos and what the pantry lacks, so nothing jumps when those arrive.
+        result={recipes.status === "pending" || shelf.status === "pending" ? { status: "pending" } : plan}
         skeleton={<Blocks count={5} tall />}
         empty={null}
         error={(error) => <Failure error={error} onRetry={() => retry(path)} />}
       >
-        {(reply) => <Week key={reply.week_start} reply={reply} />}
+        {(reply) => <Week key={reply.week_start} reply={reply} recipes={recipes} shelf={shelf} />}
       </AsyncView>
     </section>
   );

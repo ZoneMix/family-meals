@@ -34,15 +34,36 @@ export function Failure({ error, onRetry }: { error: unknown; onRetry: () => voi
   );
 }
 
-export function RecipePhoto({ id, has, large }: { id: string | null; has: boolean; large?: boolean }) {
+export function Empty({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <div className="empty" data-empty="">
+      <span className="empty-icon">{icon}</span>
+      {children}
+    </div>
+  );
+}
+
+const markLoaded = (image: HTMLImageElement) => void (image.dataset.loaded = "");
+
+/** `faded` is for a recipe that cannot be made. Its label says so too. */
+export function RecipePhoto({ id, has, large, faded }: { id: string | null; has: boolean; large?: boolean; faded?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
   const shows = id !== null && has && broken !== id;
   return (
-    <span className={large ? "photo large" : "photo"}>
+    <span className={["photo", large && "large", faded && "faded"].filter(Boolean).join(" ")}>
       {shows ? (
         // The photo sits next to the recipe's name, so reading it out would only repeat that.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/recipes/${id}/photo`} alt="" loading={large ? "eager" : "lazy"} decoding="async" onError={() => setBroken(id)} />
+        <img
+          data-fades=""
+          ref={(image) => void (image?.complete && markLoaded(image))}
+          src={`/api/recipes/${id}/photo`}
+          alt=""
+          loading={large ? "eager" : "lazy"}
+          decoding="async"
+          onLoad={(event) => markLoaded(event.currentTarget)}
+          onError={() => setBroken(id)}
+        />
       ) : (
         <Pot size={large ? 40 : 28} />
       )}
@@ -51,7 +72,7 @@ export function RecipePhoto({ id, has, large }: { id: string | null; has: boolea
 }
 
 export function MacroLine({ macros }: { macros: Macros }) {
-  if (!hasMacros(macros)) return <Tag icon={<Alert size={16} />} tone="attention">Macros need info</Tag>;
+  if (!hasMacros(macros)) return <Tag icon={<Alert size={16} />}>Macros need info</Tag>;
   return (
     <span className="facts">
       <span>{formatNumber(macros.protein)} g protein</span>
@@ -66,7 +87,7 @@ export function Flags({ recipe: { macros, macros_unverified, needs_review } }: {
   if (!isDoubtful && !needs_review) return null;
   return (
     <span className="facts">
-      {isDoubtful && <Tag icon={<Alert size={18} />} tone="attention">Macros unverified</Tag>}
+      {isDoubtful && <Tag icon={<Alert size={18} />}>Macros unverified</Tag>}
       {needs_review && <Tag icon={<Alert size={18} />} tone="attention">Needs review</Tag>}
     </span>
   );

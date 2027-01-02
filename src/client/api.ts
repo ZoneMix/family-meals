@@ -76,7 +76,7 @@ export function useApi<T>(path: string): AsyncResult<T> {
   }, [entry, cards, queue, saved, path]);
 }
 
-export const retry = (path: string) => void refresh([path]);
+export const retry = (path: string): Promise<void> => refresh([path]);
 
 /** Runs a button's work once at a time and keeps what went wrong next to it. */
 export function useTask(): { busy: boolean; problem: string | null; run: (work: () => Promise<void>) => void } {

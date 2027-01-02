@@ -1,0 +1,90 @@
+/* All movement is here, so a phone set to reduce motion gets none of it. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .button,
+  .tile,
+  .segment {
+    transition: background-color 150ms, color 150ms, transform 150ms var(--out);
+  }
+  .button:active:not(:disabled),
+  .tile:active {
+    transform: scale(0.97);
+  }
+  .card,
+  .slot-meal {
+    transition: transform 200ms var(--out);
+  }
+  .card:active,
+  .slot-meal:active {
+    transform: scale(0.985);
+  }
+  nav::before {
+    transition: left 300ms var(--out);
+  }
+
+  .photo img {
+    transition: opacity 250ms ease-out;
+  }
+  .photo img[data-fades]:not([data-loaded]) {
+    opacity: 0;
+  }
+  .screen > [data-state="data"],
+  .screen > [data-state="empty"] {
+    animation: arrive 260ms var(--out);
+  }
+  .row.arrived {
+    animation: arrive 300ms var(--out);
+  }
+  [data-skeleton] .block {
+    animation: wait 1400ms ease-in-out infinite alternate;
+  }
+
+  dialog[open] {
+    animation: sheet 320ms var(--out);
+  }
+  dialog[open]::backdrop {
+    animation: appear 200ms ease-out;
+  }
+  .notice {
+    animation: sheet 300ms var(--out);
+  }
+
+  .check input {
+    transition: background-color 120ms, border-color 120ms, transform 150ms var(--out);
+  }
+  .check:active input {
+    transform: scale(0.88);
+  }
+  progress::-webkit-progress-value {
+    transition: inline-size 400ms var(--out);
+  }
+  progress::-moz-progress-bar {
+    transition: inline-size 400ms var(--out);
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+  @keyframes wait {
+    to {
+      opacity: 0.5;
+    }
+  }
+}

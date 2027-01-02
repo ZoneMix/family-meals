@@ -19,7 +19,7 @@ test("a recipe link is read, corrected and only then in the book", async ({ page
   await expect(review.getByText("Imported, not in the book yet")).toBeVisible();
   await expect(page.getByText("Pasta: Boil the orzo.")).toBeVisible();
   await expect(page.getByText("65 min")).toBeVisible();
-  await expect(page.locator(".photo.large img")).toBeVisible();
+  await expect(page.locator(".photo.large img")).toHaveCSS("opacity", "1");
   await expect(page.getByRole("button", { name: "Plan this meal" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Cooked this meal" })).toHaveCount(0);
   await page.getByRole("button", { name: "Back" }).click();
@@ -74,6 +74,7 @@ test("photos of the shelf wait for a bot, and only an accepted list reaches the 
   const waiting = page.getByRole("region", { name: "Add food" }).getByRole("listitem");
   await expect(waiting).toHaveCount(2);
   await expect(waiting.first()).toContainText("Waiting for a bot");
+  await expect(waiting.first().locator("img")).toHaveCSS("opacity", "1");
   await waiting.first().getByRole("button", { name: /^Delete photo/ }).click();
   await expect(waiting).toHaveCount(1);
   await waiting.first().getByRole("button", { name: /^Delete photo/ }).click();
@@ -96,10 +97,10 @@ test("photos of the shelf wait for a bot, and only an accepted list reaches the 
   await expect.poll(async () => (await app.shelf("Hominy"))?.quantity).toBe(2);
 });
 
-test.describe("while the pantry is held back", () => {
+test.describe("with the pantry's answer held or changed", () => {
   // The service worker asks for the pantry itself, past `page.route`.
   test.use({ serviceWorkers: "block" });
-  test("every recipe says if the pantry can make it, and no state shows until the pantry has loaded", async ({ page, app }) => {
+  test("the book sorts recipes by what the pantry can make, and waits for the pantry first", async ({ page, app }) => {
     const add = (title: string, ingredients: string[]) => app.bot("POST", "recipes", { title, ingredients, steps: ["Cook."] });
     await add("Teff Porridge", ["1 cup teff", "1 pinch salt", "2 cups water", "1 tbsp olive oil"]);
     await add("Teff Salad", ["1 cup teff", "1 cup fennel", "2 radishes"]);
@@ -113,20 +114,79 @@ test.describe("while the pantry is held back", () => {
       await held;
       await route.continue();
     });
-    await open(page, app, "/?q=teff");
+    await page.goto(`${app.url}/?q=teff`);
     const card = (name: string) => page.getByRole("link", { name: new RegExp(name) });
-    await expect(card("Teff Feast")).toBeVisible();
-    await expect(page.locator(".card")).not.toContainText([/Can make|Missing|Can't make/]);
+    await expect(page.locator("main [data-state=loading]")).toBeVisible();
+    await expect(page.getByText("The pantry is slow to load.")).toBeVisible();
+    await expect(page.getByText("Can make", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Load the pantry again" }).click();
+    await expect(page.getByRole("button", { name: "Load the pantry again" })).toBeDisabled();
+    await expect(page.locator(".card")).toHaveCount(3);
     release();
+    await expect(page.locator(".card-title")).toHaveText(["Teff Porridge", "Teff Salad", "Teff Feast"]);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Can make", "Missing 1 or 2 items", "Can't make"]);
     await expect(card("Teff Porridge")).toContainText("Can make");
-    await expect(card("Teff Salad")).toContainText("Missing 2 items: fennel, radishes");
-    await expect(card("Teff Feast")).toContainText("Can't make, missing 3 items");
-    for (const [label, title] of [["Can make", "Teff Porridge"], ["Missing 1 to 2 items", "Teff Salad"], ["Can't make", "Teff Feast"]] as const) {
-      await page.getByLabel("With this pantry").selectOption({ label });
+    await expect(card("Teff Salad")).toContainText(/Missing 2 items.*Needs fennel and radishes/);
+    await expect(card("Teff Feast")).toContainText(/Can't make.*Needs fennel, radishes, and venison/);
+    await expect(page.locator(".photo.faded")).toHaveCount(1);
+    const filter = page.getByRole("group", { name: "With this pantry" });
+    for (const [label, title] of [["Can make", "Teff Porridge"], ["Missing 1-2", "Teff Salad"], ["Can't make", "Teff Feast"]] as const) {
+      const tile = filter.getByRole("button", { name: label });
+      await expect(tile).toContainText("1");
+      await tile.click();
       await expect(page.locator(".card")).toHaveCount(1);
       await expect(card(title)).toBeVisible();
     }
+    await filter.getByRole("button", { name: "Can't make" }).click();
+    await expect(page.locator(".card")).toHaveCount(3);
     await card("Teff Feast").click();
-    await expect(page.getByText("Can't make, missing 3 items")).toBeVisible();
+    await expect(page.getByText("You still need fennel, radishes, and venison.")).toBeVisible();
+    await expect(page.locator(".line").filter({ hasText: "Need" })).toHaveText([/fennel/, /radishes/, /venison/]);
+  });
+
+  test("the plan and the picker say what cannot be made, and the picker lists that last", async ({ page, app }) => {
+    const add = (title: string, ingredients: string[]) => app.bot<{ recipe: { id: string } }>("POST", "recipes", { title, meal_type: "dinner", ingredients, steps: ["Cook."] });
+    const { recipe } = await add("Amaranth Banquet", ["1 cup amaranth", "1 lb goat", "2 leeks", "1 lb eel"]);
+    await add("Amaranth Porridge", ["1 cup amaranth"]);
+    await add("Amaranth Riddle", ["For the sauce:"]);
+    await app.bot("POST", "pantry", { name: "Amaranth", quantity: 1, unit: "bag" });
+    await app.bot("PATCH", "plan", { week_start: "2027-11-08", slots: { monDinner: recipe.id } });
+    await open(page, app, "/?view=plan&week=2027-11-08");
+    await expect(page.locator(".slot")).toContainText(/Can't make.*Needs goat, leeks, and eel/);
+    await page.getByRole("button", { name: "Change Monday dinner" }).click();
+    await page.getByRole("dialog").getByLabel("Search recipes").fill("amaranth");
+    await expect(page.locator(".picks li")).toContainText([/Porridge.*Can make/, /Banquet.*Can't make/, /Riddle.*Not enough detail to tell/]);
+  });
+
+  test("a pantry that does not load is said, and can be loaded again", async ({ page, app }) => {
+    await app.bot("POST", "recipes", { title: "Freekeh Soup", ingredients: ["1 cup freekeh", "1 lb oxtail", "2 parsnips"], steps: ["Cook."] });
+    await app.bot("POST", "pantry", { name: "Bulgur", quantity: 1, unit: "bag" });
+    await page.route("**/api/pantry", (route) => route.fulfill({ status: 500, json: { message: "The pantry broke." } }));
+    await open(page, app, "/?q=freekeh");
+    await expect(page.getByText("Can't tell what you can make")).toBeVisible();
+    await page.getByRole("link", { name: /Freekeh Soup/ }).click();
+    await expect(page.getByText("The pantry broke.")).toBeVisible();
+    await page.unroute("**/api/pantry");
+    await page.getByRole("button", { name: "Load the pantry again" }).click();
+    await expect(page.getByText("You still need freekeh, oxtail, and parsnips.")).toBeVisible();
+  });
+
+  test("an empty pantry is said once, and not on every recipe", async ({ page, app }) => {
+    const { recipe } = await app.bot<{ recipe: { id: string } }>("POST", "recipes", { title: "Sorghum Bowl", ingredients: ["1 cup sorghum", "1 cup okra", "1 lb catfish"], steps: ["Cook."] });
+    await page.route("**/api/pantry", (route) => route.fulfill({ json: { items: [] } }));
+    await open(page, app, "/?q=sorghum");
+    await expect(page.getByText("Can't make any yet")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Sorghum Bowl/ })).not.toContainText("Can't make");
+    await page.getByRole("link", { name: /Sorghum Bowl/ }).click();
+    await expect(page.getByText("Can't make", { exact: true })).toBeVisible();
+    await expect(page.getByText("Your pantry is empty.")).toBeVisible();
+    await app.bot("PATCH", "plan", { week_start: "2027-11-01", slots: { monDinner: recipe.id } });
+    await page.goto(`${app.url}/?view=plan&week=2027-11-01`);
+    await expect(page.getByText("Can't make any yet")).toBeVisible();
+    await page.getByRole("button", { name: "Change Monday dinner" }).click();
+    await expect(page.getByRole("dialog").getByText("Can't make any yet")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Fill the pantry" }).click();
+    await expect(page.getByRole("heading", { name: "Pantry", level: 1 })).toBeVisible();
   });
 });

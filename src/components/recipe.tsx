@@ -1,13 +1,14 @@
 import { goBack } from "@/client/address";
 import { retry, useApi } from "@/client/api";
 import { capitalized, formatGrams, formatNumber, formatPounds, hasMacros } from "@/client/format";
+import { lacks, type Shelf } from "@/lib/food/can-make";
 import { isSalty } from "@/lib/food/names";
 import type { Ingredient, Recipe } from "@/lib/types";
-import { AsyncView } from "@/primitives/AsyncView";
+import { AsyncView, type AsyncResult } from "@/primitives/AsyncView";
 import { Button, Segments, Toggle } from "@/primitives/controls";
 import { useUrlState } from "@/primitives/useUrlState";
-import { RecipeMakeTag } from "./can-make";
-import { Alert, Left, Out } from "./icons";
+import { MakePanel, stockOf, useShelf } from "./can-make";
+import { Alert, Left, Missing, Out } from "./icons";
 import { Blocks, Failure, Flags, RecipePhoto, Tag } from "./pieces";
 import { RecipeReview } from "./recipe-review";
 import { CookedIt, PlanIt } from "./use-recipe";
@@ -21,9 +22,12 @@ const KID_NOTES = [
   "Amounts are for 1 child, about a third of an adult serving.",
 ];
 
-function Line({ line, recipe, us, kid }: { line: Ingredient; recipe: Recipe; us: boolean; kid: boolean }) {
-  const listed = recipe.kid_info?.skips?.some((name) => name.toLowerCase() === line.name.toLowerCase()) ?? false;
-  if (kid && (listed || isSalty(line.name))) {
+const isSkipped = ({ name }: Ingredient, { kid_info }: Recipe) => isSalty(name) || (kid_info?.skips?.some((skip) => skip.toLowerCase() === name.toLowerCase()) ?? false);
+
+type LineProps = { line: Ingredient; recipe: Recipe; us: boolean; kid: boolean; stock: Shelf | null };
+
+function Line({ line, recipe, us, kid, stock }: LineProps) {
+  if (kid && isSkipped(line, recipe)) {
     return (
       <li className="line">
         <span data-user-content="">{line.name}</span>
@@ -31,18 +35,21 @@ function Line({ line, recipe, us, kid }: { line: Ingredient; recipe: Recipe; us:
       </li>
     );
   }
-  if (us && !kid) return <li className="line" data-user-content="">{line.unit_text || line.name}</li>;
+  const isText = us && !kid;
   const grams = kid ? Math.max(1, (line.grams / recipe.servings) * KID_SHARE) : line.grams;
   return (
     <li className="line">
-      <span data-user-content="">{line.name}</span>
-      <span className="amount">{(line.estimated || kid) && "about "}{us ? formatPounds(grams) : formatGrams(grams)}</span>
+      <span className="line-name">
+        <span data-user-content="">{isText ? line.unit_text || line.name : line.name}</span>
+        {stock && lacks(line.name, stock) && <Tag icon={<Missing size={16} />} tone="attention">Need</Tag>}
+      </span>
+      {!isText && <span className="amount">{(line.estimated || kid) && "about "}{us ? formatPounds(grams) : formatGrams(grams)}</span>}
     </li>
   );
 }
 
 function MacroTable({ recipe: { macros } }: { recipe: Recipe }) {
-  if (!hasMacros(macros)) return <Tag icon={<Alert size={18} />} tone="attention">Macros need info</Tag>;
+  if (!hasMacros(macros)) return <Tag icon={<Alert size={18} />}>Macros need info</Tag>;
   const cells = [["Calories", formatNumber(macros.kcal)], ["Protein", `${formatNumber(macros.protein)} g`], ["Carbs", `${formatNumber(macros.carbs)} g`], ["Fat", `${formatNumber(macros.fat)} g`]];
   return (
     <section className="part">
@@ -54,7 +61,7 @@ function MacroTable({ recipe: { macros } }: { recipe: Recipe }) {
   );
 }
 
-function Details({ recipe, week }: { recipe: Recipe; week: string | null }) {
+function Details({ recipe, week, shelf }: { recipe: Recipe; week: string | null; shelf: AsyncResult<Shelf> }) {
   const [units, setUnits] = useUrlState("units", ["grams", "us"]);
   const [macros, setMacros] = useUrlState("macros", ["hidden", "shown"]);
   const [kid, setKid] = useUrlState("for", ["adults", "kids"]);
@@ -71,21 +78,21 @@ function Details({ recipe, week }: { recipe: Recipe; week: string | null }) {
             <span>{formatNumber(recipe.servings)} servings</span>
             {recipe.prep_minutes > 0 && <span>{formatNumber(recipe.prep_minutes)} min</span>}
           </p>
-          <RecipeMakeTag names={recipe.ingredients.map(({ name }) => name)} />
           <Flags recipe={recipe} />
+          <MakePanel names={recipe.ingredients.filter((line) => !isKid || !isSkipped(line, recipe)).map(({ name }) => name)} shelf={shelf} />
+          {!recipe.awaiting_review && <PlanIt recipe={recipe} week={week} />}
           {recipe.source_url !== "" && (
             <a className="source" href={recipe.source_url} target="_blank" rel="noreferrer">
               <Out size={18} />
               <span data-user-content="">{recipe.source_host || "Original recipe"}</span>
             </a>
           )}
-          {!recipe.awaiting_review && <PlanIt recipe={recipe} week={week} />}
-          <div className="switches" data-filter="">
-            <Segments label="Units" value={units} options={UNITS} onChange={setUnits} />
-            <Toggle pressed={macros === "shown"} onChange={(on) => setMacros(on ? "shown" : "hidden")}>Show macros</Toggle>
-            <Toggle pressed={isKid} onChange={(on) => setKid(on ? "kids" : "adults")}>Kid version</Toggle>
-          </div>
         </div>
+      </div>
+      <div className="switches reading" data-filter="">
+        <Segments label="Units" value={units} options={UNITS} onChange={setUnits} />
+        <Toggle pressed={macros === "shown"} onChange={(on) => setMacros(on ? "shown" : "hidden")}>Show macros</Toggle>
+        <Toggle pressed={isKid} onChange={(on) => setKid(on ? "kids" : "adults")}>Kid version</Toggle>
       </div>
       {macros === "shown" && <MacroTable recipe={recipe} />}
       {isKid && (
@@ -100,7 +107,7 @@ function Details({ recipe, week }: { recipe: Recipe; week: string | null }) {
         <section className="part">
           <h2>{isKid ? "Ingredients for 1 child" : "Ingredients"}</h2>
           <ul className="lines">
-            {recipe.ingredients.map((line, index) => <Line key={index} line={line} recipe={recipe} us={units === "us"} kid={isKid} />)}
+            {recipe.ingredients.map((line, index) => <Line key={index} line={line} recipe={recipe} us={units === "us"} kid={isKid} stock={stockOf(shelf)} />)}
           </ul>
         </section>
         <section className="part">
@@ -117,19 +124,21 @@ function Details({ recipe, week }: { recipe: Recipe; week: string | null }) {
 
 export function RecipeScreen({ id, week }: { id: string; week: string | null }) {
   const path = `/api/recipes/${encodeURIComponent(id)}`;
+  const recipe = useApi<{ recipe: Recipe }>(path);
+  const shelf = useShelf();
   return (
-    <section className="screen">
+    <section className="screen recipe-screen">
       <Button look="quiet" onClick={goBack}>
         <Left />
         Back
       </Button>
       <AsyncView
-        result={useApi<{ recipe: Recipe }>(path)}
+        result={recipe}
         skeleton={<Blocks count={3} tall />}
         empty={null}
         error={(error) => <Failure error={error} onRetry={() => retry(path)} />}
       >
-        {({ recipe }) => <Details recipe={recipe} week={week} />}
+        {({ recipe }) => <Details recipe={recipe} week={week} shelf={shelf} />}
       </AsyncView>
     </section>
   );

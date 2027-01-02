@@ -110,7 +110,7 @@ docker compose exec -T app node scripts/example.mjs recipes
 
 `scripts/bot.mjs` takes a method, an address after `/api/bot/`, and a JSON body, all from [docs/API.md](docs/API.md). For a photo, end the command with `> photo.jpg`. After the body you can add an id of 16 or more letters and digits. A change sent again with the same id is made once.
 
-Agents can plan the week, finish a link that had no recipe, and list what a pantry photo shows. An agent on another computer needs the token, which the person copies from `.env` for it.
+Agents can plan the week, finish a link that had no recipe, and list what a pantry photo shows. An agent on another computer needs the token, which the person copies from `.env` for it. [docs/BOTS.md](docs/BOTS.md) has a setup with several bots to copy.
 
 ```sh
 docker compose exec -T app node scripts/bot.mjs helper-bot GET 'plan?week_start=2027-01-04'

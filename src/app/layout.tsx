@@ -6,6 +6,8 @@ import "./styles/controls.css";
 import "./styles/lists.css";
 import "./styles/screens.css";
 import "./styles/scan.css";
+import "./styles/make.css";
+import "./styles/motion.css";
 
 const font = localFont({
   src: "./figtree.woff2",

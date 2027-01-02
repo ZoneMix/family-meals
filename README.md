@@ -21,6 +21,10 @@ Read https://raw.githubusercontent.com/ZoneMix/family-meals/main/SETUP.md and se
 
 It asks who the app is for, starts it, checks it, and can then keep adding recipes and planning weeks through the bot API. The same page works by hand.
 
+## Use it with bots
+
+[docs/BOTS.md](docs/BOTS.md) shows how the household behind this app runs it with Grok bots: which bot does what, how they connect, and instructions to paste into your own.
+
 ## Try it
 
 You need Node 22.18 or newer.

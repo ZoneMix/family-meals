@@ -21,7 +21,7 @@ Next.js 16, React 19 and Postgres. `README.md` covers running it, the settings a
 - Fetch an address a person or a bot sent only through `fetchPublic`. It refuses private addresses on every redirect and connects to the one it checked.
 - Do slow work, such as a fetch or reading an upload, in the first argument of `appWriteOf` or `botWriteOf`. It runs before the transaction opens.
 - A change made on a screen goes through `send` in `src/client/queue.ts`. If a screen should show it before the server answers, add it to `src/client/overlay.ts`. Photos are too large for that queue and go through `src/client/upload.ts`.
-- A state always has an icon and words. Colour only repeats them, in blue or orange.
+- A state always has an icon and words. Colour only repeats them, in blue or orange. The 1 exception is the slight red behind a "Can't make" box.
 - Migrations are numbered and never edited after release.
 
 ## Check a change

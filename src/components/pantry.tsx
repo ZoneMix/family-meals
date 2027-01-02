@@ -7,11 +7,11 @@ import { Button, Input, Select, Toggle } from "@/primitives/controls";
 import { useUrlState } from "@/primitives/useUrlState";
 import { useUrlText } from "@/primitives/useUrlText";
 import { AddItem } from "./add-item";
-import { Barcode, Plus } from "./icons";
+import { Barcode, Jar, Plus } from "./icons";
 import { ImportReview } from "./import-review";
 import { ItemRow } from "./item-row";
 import { AddFood } from "./pantry-photos";
-import { Blocks, Failure } from "./pieces";
+import { Blocks, Empty, Failure } from "./pieces";
 import { ScanItem } from "./scan";
 
 const PENDING = "/api/pantry/photo-imports?status=pending";
@@ -81,7 +81,7 @@ export function PantryScreen() {
         result={imports.status === "pending" ? { status: "pending" } : pantry}
         skeleton={<Blocks count={8} />}
         isEmpty={(data) => data.items.length === 0 && pending.length === 0}
-        empty={<p className="empty">Your pantry is empty. Add what you have, and the grocery list leaves it out.</p>}
+        empty={<Empty icon={<Jar size={32} />}><p>Your pantry is empty. Add what you have, and the app shows which recipes you can make.</p></Empty>}
         error={(error) => <Failure error={error} onRetry={() => retry("/api/pantry")} />}
       >
         {(data) => (

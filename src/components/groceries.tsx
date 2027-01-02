@@ -9,7 +9,7 @@ import type { GroceryItem, GroceryList } from "@/lib/types";
 import { AsyncView } from "@/primitives/AsyncView";
 import { Button, Check, Select } from "@/primitives/controls";
 import { Calendar, Cart, Copy, Ready, Tick, Undo } from "./icons";
-import { Blocks, Failure, Tag, WeekSwitch } from "./pieces";
+import { Blocks, Empty, Failure, Tag, WeekSwitch } from "./pieces";
 
 const STORE_KEY = "meals.store";
 
@@ -70,7 +70,7 @@ function BoughtList({ week }: { week: string }) {
       <h2>Bought and in the pantry</h2>
       <ul className="rows">
         {entries.map((entry) => (
-          <li key={entry.key} className="row">
+          <li key={entry.key} className="row arrived">
             <span className="row-text">
               <Tag icon={<Tick size={18} />} tone="good"><span data-user-content="">{entry.name}</span></Tag>
               <span className="soft">{formatPounds(entry.grams)}</span>
@@ -108,20 +108,23 @@ function List({ list }: { list: GroceryList }) {
         </Button>
       </div>
       {list.item_count + done > 0 && (
-        <p className="facts tally">
-          <span>{list.item_count} to buy</span>
-          {done > 0 && <span className="soft">{done} bought</span>}
-        </p>
+        <div className="tally">
+          <p className="facts">
+            <span>{list.item_count} to buy</span>
+            {done > 0 && <span className="soft">{done} bought</span>}
+          </p>
+          {done > 0 && <progress value={done} max={list.item_count + done} aria-label="Bought so far" />}
+        </div>
       )}
       {list.item_count === 0 && list.meals_planned > 0 && <Tag icon={<Ready />} tone="good">You have everything for this week.</Tag>}
       {list.item_count + done === 0 && !(list.meals_planned > 0) && (
-        <div className="empty" data-empty="">
+        <Empty icon={<Cart size={32} />}>
           <p>Nothing to buy. Plan meals for this week, and what the pantry lacks shows up here.</p>
           <a className="button primary" href={hrefFor({ view: "plan", week: list.week_start })} onClick={(event) => follow(event, { view: "plan", week: list.week_start })}>
             <Calendar />
             Plan this week
           </a>
-        </div>
+        </Empty>
       )}
       <div className="aisles">
         {list.sections.map(({ section, items }) => (

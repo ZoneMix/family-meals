@@ -1,47 +1,39 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { follow, go, hrefFor } from "@/client/address";
 import { retry, useApi } from "@/client/api";
 import { capitalized, formatNumber, numberIn } from "@/client/format";
-import { canMake, MAKE_STATES, type CanMake, type Shelf } from "@/lib/food/can-make";
+import { MAKE_STATES, type MakeState, type Shelf } from "@/lib/food/can-make";
 import { MEAL_TYPES, type LinkImports, type RecipeCard } from "@/lib/types";
 import { AsyncView, type AsyncResult } from "@/primitives/AsyncView";
 import { Button, Input, Select, Toggle } from "@/primitives/controls";
 import { LinkRow } from "@/primitives/LinkRow";
 import { useUrlState } from "@/primitives/useUrlState";
 import { useUrlText } from "@/primitives/useUrlText";
-import { MAKE_LABELS, MakeTag, useShelf } from "./can-make";
-import { Link, Plus, Right } from "./icons";
-import { Blocks, Failure, Flags, MacroLine, RecipePhoto } from "./pieces";
+import { byNeed, MAKE_LABELS, MakeFilter, makeOf, MakeTag, PantryNote, stockOf, UNCLEAR, useShelf, type Make } from "./can-make";
+import { Book, Link, Plus, Right } from "./icons";
+import { Blocks, Empty, Failure, Flags, MacroLine, RecipePhoto } from "./pieces";
 
 const MEALS = [{ value: "all", label: "All meals" }, ...MEAL_TYPES.map((meal) => ({ value: meal, label: capitalized(meal) }))] as const;
 const MEAL_VALUES = ["all", ...MEAL_TYPES] as const;
-const MAKES = [{ value: "all", label: "Any" }, ...MAKE_STATES.map((state) => ({ value: state, label: MAKE_LABELS[state] }))] as const;
 const MAKE_VALUES = ["all", ...MAKE_STATES] as const;
 const PAGE = 24;
 
-type Scored = { recipe: RecipeCard; make: CanMake | null };
-type Filters = { words: string; meal: string; protein: number | null; kcal: number | null; make: string };
+type Scored = { recipe: RecipeCard; make: Make };
+type Filters = { words: string; meal: string; protein: number | null; kcal: number | null };
 
-const matches = ({ recipe, make: now }: Scored, { words, meal, protein, kcal, make }: Filters) =>
+const matches = ({ recipe }: Scored, { words, meal, protein, kcal }: Filters) =>
   (meal === "all" || recipe.meal_type === meal) &&
   (protein === null || recipe.macros.protein >= protein) &&
   (kcal === null || (recipe.macros.kcal > 0 && recipe.macros.kcal <= kcal)) &&
-  (make === "all" || now?.state === make) &&
   words.toLowerCase().split(/\s+/).every((word) => [recipe.title, ...recipe.ingredient_names].some((text) => text.toLowerCase().includes(word)));
-
-/** With a pantry filter on, the recipes that need the least come first. */
-function search(scored: Scored[], filters: Filters): Scored[] {
-  const found = scored.filter((entry) => matches(entry, filters));
-  return filters.make === "all" ? found : found.sort((a, b) => (a.make?.missing.length ?? 0) - (b.make?.missing.length ?? 0));
-}
 
 export function Card({ recipe, make }: Scored) {
   return (
     <LinkRow className="card" href={hrefFor({ recipe: recipe.id })} onOpen={(event) => follow(event, { recipe: recipe.id })} cue={<Right />}>
-      <RecipePhoto id={recipe.id} has={recipe.has_photo} />
+      <RecipePhoto id={recipe.id} has={recipe.has_photo} faded={make?.state === "cannot"} />
       <span className="card-text">
         <span className="card-title" data-user-content="">{recipe.title}</span>
-        <MakeTag result={make} />
+        <MakeTag make={make} />
         <span className="facts soft">
           <span>{capitalized(recipe.meal_type)}</span>
           {recipe.prep_minutes > 0 && <span>{formatNumber(recipe.prep_minutes)} min</span>}
@@ -53,14 +45,26 @@ export function Card({ recipe, make }: Scored) {
   );
 }
 
-function Results({ found }: { found: Scored[] }) {
+const Cards = ({ of }: { of: Scored[] }) => <ul className="cards">{of.map((entry) => <Card key={entry.recipe.id} {...entry} />)}</ul>;
+
+/** Every recipe under what it is: can be made, nearly, or not. */
+function Groups({ of }: { of: Scored[] }): ReactNode {
+  const groups: [string, MakeState | undefined][] = [...MAKE_STATES.map((state): [string, MakeState] => [MAKE_LABELS[state], state]), [UNCLEAR, undefined]];
+  return groups.map(([label, state]) => {
+    const group = of.filter(({ make }) => make?.state === state);
+    return group.length > 0 && <section key={label} className="group-of"><h2>{label}</h2><Cards of={group} /></section>;
+  });
+}
+
+function Results({ found, grouped }: { found: Scored[]; grouped: boolean }) {
   const [shown, setShown] = useState(PAGE);
   if (found.length === 0) {
-    return <p className="empty" data-empty="">No recipe fits these filters. Clear one to see more.</p>;
+    return <Empty icon={<Book size={32} />}><p>No recipe fits these filters. Clear one to see more.</p></Empty>;
   }
+  const page = found.slice(0, shown);
   return (
     <>
-      <ul className="cards">{found.slice(0, shown).map((entry) => <Card key={entry.recipe.id} {...entry} />)}</ul>
+      {grouped ? <Groups of={page} /> : <Cards of={page} />}
       {found.length > shown && (
         <Button onClick={() => setShown(shown + PAGE)}>Show more recipes ({found.length - shown} left)</Button>
       )}
@@ -81,9 +85,9 @@ function ImportsLink() {
   );
 }
 
-/** A pantry filter cannot be answered without the pantry, so until then it shows why instead of a wrong list. */
+/** The pantry decides the order, so the list waits for it. A pantry filter cannot be answered without it. */
 function booked(recipes: AsyncResult<{ recipes: RecipeCard[] }>, shelf: AsyncResult<Shelf>, make: string) {
-  return make !== "all" && recipes.status === "success" && shelf.status !== "success" ? shelf : recipes;
+  return shelf.status === "pending" || (make !== "all" && recipes.status === "success" && shelf.status === "error") ? shelf : recipes;
 }
 
 export function BookScreen() {
@@ -97,9 +101,12 @@ export function BookScreen() {
   const [limits, setLimits] = useUrlState("limits", ["off", "on"]);
   const isLimited = limits === "on" || protein !== "" || kcal !== "";
   const all = recipes.status === "success" ? recipes.data.recipes : null;
-  const stock = shelf.status === "success" ? shelf.data : null;
-  const scored = useMemo(() => (all ?? []).map((recipe) => ({ recipe, make: stock && canMake(recipe.ingredient_names, stock) })), [all, stock]);
-  const filters: Filters = { words: words.trim(), meal, protein: numberIn(protein), kcal: numberIn(kcal), make };
+  const stock = stockOf(shelf);
+  const scored = useMemo(() => (all ?? []).map((recipe) => ({ recipe, make: makeOf(recipe.ingredient_names, stock) })).sort(byNeed), [all, stock]);
+  const filters: Filters = { words: words.trim(), meal, protein: numberIn(protein), kcal: numberIn(kcal) };
+  const fitting = scored.filter((entry) => matches(entry, filters));
+  const counted = (state: MakeState) => fitting.filter((entry) => entry.make?.state === state).length;
+  const found = make === "all" || stock === null ? fitting : fitting.filter((entry) => entry.make?.state === make);
 
   const limitMacros = (on: boolean) => {
     setLimits(on ? "on" : "off");
@@ -118,10 +125,9 @@ export function BookScreen() {
       </div>
       <ImportsLink />
       <div className="filters book-filters" role="search">
-        <Input label="Search recipes" kind="search" value={words} onChange={setWords} />
+        <Input label="Search recipes" kind="search" hideLabel placeholder="Search recipes" value={words} onChange={setWords} />
+        <Select label="Meal" hideLabel value={meal} options={MEALS} onChange={setMeal} />
         <Toggle pressed={isLimited} onChange={limitMacros}>Limit macros</Toggle>
-        <Select label="With this pantry" value={make} options={MAKES} onChange={setMake} />
-        <Select label="Meal" value={meal} options={MEALS} onChange={setMeal} />
         {isLimited && (
           <>
             <Input label="Min protein (g)" kind="number" value={protein} onChange={setProtein} />
@@ -136,7 +142,13 @@ export function BookScreen() {
         isEmpty={() => all?.length === 0}
         empty={<p className="empty">No recipes yet. Add the first one, or import them from Mealie.</p>}
       >
-        {() => <Results key={JSON.stringify(filters)} found={search(scored, filters)} />}
+        {() => (
+          <>
+            {stock && <MakeFilter value={make} counts={{ can: counted("can"), few: counted("few"), cannot: counted("cannot") }} onChange={setMake} />}
+            <PantryNote shelf={shelf} />
+            <Results key={JSON.stringify({ ...filters, make })} found={found} grouped={stock !== null && make === "all"} />
+          </>
+        )}
       </AsyncView>
     </section>
   );

@@ -44,6 +44,18 @@ test("a change the server refuses after the phone was offline is reported", asyn
   await expect(page.getByText("Natto", { exact: true })).toHaveCount(0);
 });
 
+test("nothing moves on a phone that asks for less motion", async ({ page, app }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, app, "/?view=plan");
+  await page.evaluate(() => {
+    for (const type of ["animationstart", "transitionrun"]) document.addEventListener(type, ({ target }) => document.body.setAttribute("data-moved", (target as Element).className), true);
+  });
+  await screen(page, "Pantry");
+  await page.getByRole("button", { name: "Type an item" }).click();
+  await expect(page.getByRole("dialog").getByRole("textbox").first()).toBeVisible();
+  await expect(page.locator("body")).not.toHaveAttribute("data-moved");
+});
+
 for (const width of [360, 390, 430]) {
   test(`nothing runs off the side at ${width} pixels`, async ({ page, app }) => {
     const long = `Slow Roasted ${"Unbelievably".repeat(6)} Good Dinner ${width}`;

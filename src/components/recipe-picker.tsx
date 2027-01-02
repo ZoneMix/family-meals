@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useTask } from "@/client/api";
-import { canMake } from "@/lib/food/can-make";
 import { slotLabel, type MealType, type PlannedMeal, type RecipeCard } from "@/lib/types";
 import { AsyncView, type AsyncResult } from "@/primitives/AsyncView";
 import { Button, Input, Segments } from "@/primitives/controls";
 import { Dialog } from "@/primitives/Dialog";
-import { MakeTag, useShelf } from "./can-make";
+import { byNeed, makeOf, MakeTag, PantryNote, stockOf, useShelf } from "./can-make";
 import { Blocks, Failure, MacroLine, Problem, RecipePhoto, SheetHead } from "./pieces";
 
 type Props = {
@@ -21,6 +20,7 @@ function Picking({ meal, recipes, onClose, onPick }: Props & { meal: PlannedMeal
   const [shown, setShown] = useState(SHOWN);
   const [kind, setKind] = useState<"same" | "all">("same");
   const shelf = useShelf();
+  const stock = stockOf(shelf);
   const { busy, problem, run } = useTask();
   const place = slotLabel(meal.slot);
   const wanted = words.trim().toLowerCase();
@@ -37,25 +37,29 @@ function Picking({ meal, recipes, onClose, onPick }: Props & { meal: PlannedMeal
       {meal.recipe_id && <Button disabled={busy} onClick={() => pick(null)}>Leave {place} empty</Button>}
       <Problem text={problem} />
       <AsyncView
-        result={recipes}
+        result={shelf.status === "pending" ? shelf : recipes}
         skeleton={<Blocks count={5} />}
         empty={<p className="empty">No recipes yet. Add one in the book first.</p>}
         isEmpty={(data) => data.recipes.length === 0}
         error={(error) => <Failure error={error} onRetry={onClose} />}
       >
         {(data) => {
-          const found = data.recipes.filter(({ title, meal_type }) => title.toLowerCase().includes(wanted) && (kind === "all" || meal_type === type));
+          const found = data.recipes
+            .filter(({ title, meal_type }) => title.toLowerCase().includes(wanted) && (kind === "all" || meal_type === type))
+            .map((recipe) => ({ recipe, make: makeOf(recipe.ingredient_names, stock) }))
+            .sort(byNeed);
           return (
             <>
+              <PantryNote shelf={shelf} />
               {found.length === 0 && <p className="empty">{kind === "all" ? "No recipe has that in its name." : `No ${type} recipe fits. Look in all recipes.`}</p>}
               <ul className="picks">
-                {found.slice(0, shown).map((recipe) => (
+                {found.slice(0, shown).map(({ recipe, make }) => (
                   <li key={recipe.id}>
                     <Button look="quiet" disabled={busy} onClick={() => pick(recipe)}>
-                      <RecipePhoto id={recipe.id} has={recipe.has_photo} />
+                      <RecipePhoto id={recipe.id} has={recipe.has_photo} faded={make?.state === "cannot"} />
                       <span className="card-text">
                         <span className="card-title" data-user-content="">{recipe.title}</span>
-                        {shelf.status === "success" && <MakeTag result={canMake(recipe.ingredient_names, shelf.data)} />}
+                        <MakeTag make={make} />
                         <MacroLine macros={recipe.macros} />
                       </span>
                     </Button>

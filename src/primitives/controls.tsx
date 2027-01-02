@@ -34,6 +34,21 @@ export function Toggle({ pressed, onChange, children }: ToggleProps) {
   );
 }
 
+/** 1 of a few large filters side by side. The line around it shows which is on. */
+export function Tile({ pressed, onChange, children }: ToggleProps) {
+  return (
+    <button type="button" className="tile" aria-pressed={pressed} onClick={() => onChange(!pressed)}>
+      {children}
+    </button>
+  );
+}
+
+const glyph = (path: string) => (
+  <svg className="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={path} />
+  </svg>
+);
+
 type FileButtonProps = {
   children: ReactNode;
   onFiles: (files: File[]) => void;
@@ -85,6 +100,8 @@ export function Input({ label, value, onChange, kind = "text", hideLabel, requir
       {kind === "lines" ? (
         <textarea {...shared} rows={6} onChange={(event) => onChange(event.target.value)} />
       ) : (
+        <span className={kind === "search" ? "with-icon search" : "with-icon"}>
+        {kind === "search" && glyph("M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4 4")}
         <input
           {...shared}
           type={kind === "number" ? "number" : kind}
@@ -95,6 +112,7 @@ export function Input({ label, value, onChange, kind = "text", hideLabel, requir
           autoComplete="off"
           onChange={(event) => onChange(event.target.value)}
         />
+        </span>
       )}
       {suggestions && (
         <datalist id={suggestions.id}>
@@ -112,9 +130,12 @@ export function Select<T extends string>({ label, value, options, onChange, hide
   return (
     <label className="field">
       <span className={hideLabel ? "sr" : "field-label"}>{label}</span>
-      <select className="control" value={value} onChange={(event) => onChange(event.target.value as T)}>
-        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      <span className="with-icon select">
+        <select className="control" value={value} onChange={(event) => onChange(event.target.value as T)}>
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        {glyph("m7 10 5 5 5-5")}
+      </span>
     </label>
   );
 }

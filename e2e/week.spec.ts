@@ -46,9 +46,9 @@ test("the book finds what the pantry can make, and a recipe reads in grams, US u
   await page.getByLabel("Max kcal").fill("500");
   await expect(page.getByRole("link", { name: /Quail Roast/ })).toHaveCount(0);
   await page.getByLabel("Max kcal").fill("");
-  await page.getByLabel("With this pantry").selectOption({ label: "Missing 1 to 2 items" });
+  await page.getByRole("button", { name: "Missing 1-2" }).click();
   await expect(page.locator(".card").first()).toContainText("Quinoa Pilaf");
-  await expect(page.locator(".card").first()).toContainText("Missing 1 item: soy sauce");
+  await expect(page.locator(".card").first()).toContainText(/Missing 1 item.*Needs soy sauce/);
 
   await page.getByRole("link", { name: /Quinoa Pilaf/ }).click();
   await expect(page.getByRole("heading", { name: "Quinoa Pilaf" })).toBeVisible();

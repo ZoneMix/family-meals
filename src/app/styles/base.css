@@ -10,9 +10,9 @@
   --edge: #7d8694;
   --hair: #dfe3e9;
   --blue: #1d4ed8;
-  --orange: #c2410c;
+  --orange: #b03a0a;
   --blue-wash: #e6eefd;
-  --orange-wash: #fff0e4;
+  --red-wash: #fdecea;
   --on-blue: #ffffff;
   --veil: rgb(16 20 26 / 45%);
 }
@@ -28,7 +28,7 @@
     --blue: #60a5fa;
     --orange: #fb923c;
     --blue-wash: #16294a;
-    --orange-wash: #3b2412;
+    --red-wash: #38201f;
     --on-blue: #0b1220;
     --veil: rgb(0 0 0 / 65%);
   }
@@ -77,13 +77,15 @@ fieldset {
   border: 0;
 }
 h1 {
-  font-size: 1.25rem;
-  line-height: 1.25;
-  font-weight: 650;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
   line-height: 1.3;
   font-weight: 650;
 }
@@ -169,8 +171,9 @@ nav a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-height: 60px;
+  gap: 6px;
+  min-height: 64px;
+  padding-top: 8px;
   font-size: 0.875rem;
   line-height: 1.2;
   color: var(--soft);
@@ -179,12 +182,28 @@ nav a {
 nav a[aria-current] {
   color: var(--blue);
 }
-nav a[aria-current]::after {
+/* 1 mark that slides to the screen in use, instead of 1 per screen. */
+nav::before {
   content: "";
   position: absolute;
-  inset: 0 24px auto;
-  height: 3px;
-  background: var(--blue);
+  top: 6px;
+  left: calc(var(--at, 0) * 25% + 12.5% - 28px);
+  width: 56px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--blue-wash);
+}
+nav:has(a:nth-child(2)[aria-current]) {
+  --at: 1;
+}
+nav:has(a:nth-child(3)[aria-current]) {
+  --at: 2;
+}
+nav:has(a:nth-child(4)[aria-current]) {
+  --at: 3;
+}
+nav:not(:has([aria-current]))::before {
+  content: none;
 }
 .count {
   position: absolute;
@@ -197,7 +216,7 @@ nav a[aria-current]::after {
 }
 @media (min-width: 760px) {
   h1 {
-    font-size: 1.5rem;
+    font-size: 2rem;
   }
   nav {
     position: static;
@@ -211,10 +230,18 @@ nav a[aria-current]::after {
     flex-direction: row;
     gap: 8px;
     min-height: 48px;
+    padding-top: 0;
     font-size: 1rem;
   }
+  nav::before {
+    content: none;
+  }
   nav a[aria-current]::after {
+    content: "";
+    position: absolute;
     inset: auto 0 0;
+    height: 3px;
+    background: var(--blue);
   }
   .count {
     position: static;
@@ -228,7 +255,7 @@ nav a[aria-current]::after {
 .notices {
   position: fixed;
   z-index: 3;
-  inset: auto 16px calc(env(safe-area-inset-bottom) + 76px);
+  inset: auto 16px calc(env(safe-area-inset-bottom) + 80px);
   display: grid;
   gap: 8px;
   justify-items: center;
